@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Kaushan+Script&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600;1,700&display=swap');
+
 /* ─────────────────────────────────────────────
    Minimalist Colored Stat/Info Boxes
 ────────────────────────────────────────────── */
@@ -64,7 +66,7 @@
     background: #181f2a;
   }
 }
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+/* Fonts imported at top of file */
 
 @tailwind base;
 @tailwind components;
@@ -80,7 +82,7 @@
 
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 80px;
+    scroll-padding-top: 96px;
   }
 
   body {
@@ -95,7 +97,12 @@
   /* Light mode body */
   body {
     @apply text-slate-900;
-    background: linear-gradient(135deg, #f3e8ff 0%, #ffe4fa 100%);
+    background:
+      radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.14) 0%, transparent 40%),
+      radial-gradient(circle at 88% 18%, rgba(129, 140, 248, 0.14) 0%, transparent 42%),
+      radial-gradient(circle at 50% 65%, rgba(251, 191, 36, 0.08) 0%, transparent 45%),
+      #f4f7ff;
+    background-attachment: fixed;
   }
 
   /* Custom scrollbar */
@@ -158,7 +165,7 @@
   /* Button outline */
   .btn-outline {
     @apply inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm
-           border border-cyan-500/60 text-cyan-400
+           border dark:border-cyan-500/60 border-sky-500/60 dark:text-cyan-400 text-sky-700
            transition-all duration-300
            hover:bg-cyan-500/10 hover:border-cyan-400 hover:scale-105
            active:scale-95;
@@ -208,9 +215,46 @@
 ───────────────────────────────────────────── */
 .grid-bg {
   background-image:
-    linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
-  background-size: 60px 60px;
+    linear-gradient(rgba(79, 70, 229, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79, 70, 229, 0.055) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.dark .grid-bg {
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+}
+
+/* ─────────────────────────────────────────────
+   Light Mode Global Card Depth & Ink Contrast
+───────────────────────────────────────────── */
+html:not(.dark) .bg-white {
+  box-shadow: 0 10px 30px -12px rgba(79, 70, 229, 0.11), 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+html:not(.dark) .text-cyan-400 {
+  color: #0284c7;
+}
+
+html:not(.dark) .text-emerald-400 {
+  color: #059669;
+}
+
+html:not(.dark) .text-amber-400 {
+  color: #d97706;
+}
+
+html:not(.dark) .text-pink-400 {
+  color: #e11d48;
+}
+
+html:not(.dark) .text-purple-400 {
+  color: #7c3aed;
+}
+
+html:not(.dark) .text-indigo-400 {
+  color: #4f46e5;
 }
 
 /* ─────────────────────────────────────────────
@@ -222,12 +266,58 @@
 }
 
 /* ─────────────────────────────────────────────
-   Transition for theme switching
+   Transition for theme switching & CSS Accents
 ───────────────────────────────────────────── */
-*, *::before, *::after {
-  transition-property: background-color, border-color, color;
-  transition-timing-function: ease;
-  transition-duration: 200ms;
+:root {
+  --theme-accent:     #0284c7;
+  --theme-accent-2:   #4f46e5;
+  --theme-accent-rgb: 2, 132, 199;
+}
+
+.dark {
+  --theme-accent:     #22d3ee;
+  --theme-accent-2:   #3b82f6;
+  --theme-accent-rgb: 34, 211, 238;
+}
+
+/* Note: Avoid global `*` transition rules here so dark/light & theme toggles stay instant (<16ms). */
+
+/* ── Grid Pulse & Marquee Animations ── */
+@keyframes grid-beam-x {
+  0%   { transform: translateX(-15%); opacity: 0; }
+  12%  { opacity: 0.9; }
+  88%  { opacity: 0.9; }
+  100% { transform: translateX(115vw); opacity: 0; }
+}
+
+@keyframes grid-beam-y {
+  0%   { transform: translateY(-15%); opacity: 0; }
+  12%  { opacity: 0.85; }
+  88%  { opacity: 0.85; }
+  100% { transform: translateY(105vh); opacity: 0; }
+}
+
+@keyframes marquee-scroll {
+  0%   { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes marquee-scroll-reverse {
+  0%   { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 34s linear infinite;
+}
+
+.animate-marquee-reverse {
+  animation: marquee-scroll-reverse 38s linear infinite;
+}
+
+.marquee-track:hover .animate-marquee,
+.marquee-track:hover .animate-marquee-reverse {
+  animation-play-state: paused;
 }
 
 /* ─────────────────────────────────────────────
@@ -235,32 +325,44 @@
    Applied via data-vscode-theme on <html>
 ───────────────────────────────────────────── */
 html[data-vscode-theme="dracula"] {
-  --vsc-bg:         #282a36;
-  --vsc-surface:    rgba(40, 42, 54, 0.85);
-  --vsc-card:       rgba(68, 71, 90, 0.65);
-  --vsc-card-solid: #44475a;
-  --vsc-border:     rgba(98, 114, 164, 0.45);
+  --vsc-bg:           #282a36;
+  --vsc-surface:      rgba(40, 42, 54, 0.85);
+  --vsc-card:         rgba(68, 71, 90, 0.65);
+  --vsc-card-solid:   #44475a;
+  --vsc-border:       rgba(98, 114, 164, 0.45);
+  --theme-accent:     #bd93f9;
+  --theme-accent-2:   #ff79c6;
+  --theme-accent-rgb: 189, 147, 249;
 }
 html[data-vscode-theme="nord"] {
-  --vsc-bg:         #2e3440;
-  --vsc-surface:    rgba(46, 52, 64, 0.85);
-  --vsc-card:       rgba(59, 66, 82, 0.65);
-  --vsc-card-solid: #3b4252;
-  --vsc-border:     rgba(76, 86, 106, 0.45);
+  --vsc-bg:           #2e3440;
+  --vsc-surface:      rgba(46, 52, 64, 0.85);
+  --vsc-card:         rgba(59, 66, 82, 0.65);
+  --vsc-card-solid:   #3b4252;
+  --vsc-border:       rgba(76, 86, 106, 0.45);
+  --theme-accent:     #88c0d0;
+  --theme-accent-2:   #81a1c1;
+  --theme-accent-rgb: 136, 192, 208;
 }
 html[data-vscode-theme="monokai"] {
-  --vsc-bg:         #272822;
-  --vsc-surface:    rgba(39, 40, 34, 0.85);
-  --vsc-card:       rgba(62, 61, 50, 0.65);
-  --vsc-card-solid: #3e3d32;
-  --vsc-border:     rgba(117, 113, 94, 0.45);
+  --vsc-bg:           #272822;
+  --vsc-surface:      rgba(39, 40, 34, 0.85);
+  --vsc-card:         rgba(62, 61, 50, 0.65);
+  --vsc-card-solid:   #3e3d32;
+  --vsc-border:       rgba(117, 113, 94, 0.45);
+  --theme-accent:     #a6e22e;
+  --theme-accent-2:   #f92672;
+  --theme-accent-rgb: 166, 226, 46;
 }
 html[data-vscode-theme="one-dark"] {
-  --vsc-bg:         #282c34;
-  --vsc-surface:    rgba(40, 44, 52, 0.85);
-  --vsc-card:       rgba(44, 49, 58, 0.65);
-  --vsc-card-solid: #2c313a;
-  --vsc-border:     rgba(62, 68, 81, 0.45);
+  --vsc-bg:           #282c34;
+  --vsc-surface:      rgba(40, 44, 52, 0.85);
+  --vsc-card:         rgba(44, 49, 58, 0.65);
+  --vsc-card-solid:   #2c313a;
+  --vsc-border:       rgba(62, 68, 81, 0.45);
+  --theme-accent:     #61afef;
+  --theme-accent-2:   #c678dd;
+  --theme-accent-rgb: 97, 175, 239;
 }
 
 /* ── Page & section backgrounds ── */
@@ -307,4 +409,128 @@ html[data-vscode-theme].dark .dark\:border-slate-700\/50,
 html[data-vscode-theme].dark .dark\:border-slate-700\/60,
 html[data-vscode-theme].dark .dark\:border-slate-700 {
   border-color: var(--vsc-border) !important;
+}
+
+/* ─────────────────────────────────────────────
+   Light Mode Themes
+   Applied via data-light-theme on <html>
+───────────────────────────────────────────── */
+html[data-light-theme="latte"] {
+  --lt-bg:            #eff1f5;
+  --lt-hero:          radial-gradient(ellipse 80% 55% at 50% -10%, rgba(136, 57, 239, 0.14), transparent 70%), radial-gradient(ellipse 60% 40% at 85% 30%, rgba(30, 102, 245, 0.10), transparent 65%), #eff1f5;
+  --lt-section-alt:   rgba(230, 233, 239, 0.72);
+  --lt-surface:       rgba(239, 241, 245, 0.88);
+  --lt-card:          #ffffff;
+  --lt-card-soft:     rgba(255, 255, 255, 0.88);
+  --lt-chip:          #e6e9ef;
+  --lt-border:        rgba(136, 57, 239, 0.18);
+  --lt-shadow:        0 12px 30px -12px rgba(136, 57, 239, 0.14), 0 2px 6px rgba(76, 79, 105, 0.05);
+  --lt-grid:          rgba(136, 57, 239, 0.065);
+  --theme-accent:     #8839ef;
+  --theme-accent-2:   #1e66f5;
+  --theme-accent-rgb: 136, 57, 239;
+}
+
+html[data-light-theme="solarized-light"] {
+  --lt-bg:            #fdf6e3;
+  --lt-hero:          radial-gradient(ellipse 80% 55% at 50% -10%, rgba(42, 161, 152, 0.15), transparent 70%), radial-gradient(ellipse 60% 40% at 85% 30%, rgba(203, 75, 22, 0.09), transparent 65%), #fdf6e3;
+  --lt-section-alt:   rgba(238, 232, 213, 0.58);
+  --lt-surface:       rgba(253, 246, 227, 0.90);
+  --lt-card:          #fffcf4;
+  --lt-card-soft:     rgba(255, 252, 244, 0.88);
+  --lt-chip:          #eee8d5;
+  --lt-border:        rgba(181, 137, 0, 0.24);
+  --lt-shadow:        0 12px 30px -12px rgba(147, 161, 161, 0.28), 0 2px 6px rgba(101, 123, 131, 0.06);
+  --lt-grid:          rgba(42, 161, 152, 0.07);
+  --theme-accent:     #2aa198;
+  --theme-accent-2:   #cb4b16;
+  --theme-accent-rgb: 42, 161, 152;
+}
+
+html[data-light-theme="rose-pine-dawn"] {
+  --lt-bg:            #faf4ed;
+  --lt-hero:          radial-gradient(ellipse 80% 55% at 50% -10%, rgba(215, 130, 126, 0.16), transparent 70%), radial-gradient(ellipse 60% 40% at 85% 30%, rgba(144, 122, 169, 0.12), transparent 65%), #faf4ed;
+  --lt-section-alt:   rgba(242, 233, 225, 0.72);
+  --lt-surface:       rgba(250, 244, 237, 0.90);
+  --lt-card:          #fffaf3;
+  --lt-card-soft:     rgba(255, 250, 243, 0.88);
+  --lt-chip:          #f2e9e1;
+  --lt-border:        rgba(215, 130, 126, 0.25);
+  --lt-shadow:        0 12px 30px -12px rgba(144, 122, 169, 0.16), 0 2px 6px rgba(87, 82, 121, 0.05);
+  --lt-grid:          rgba(144, 122, 169, 0.07);
+  --theme-accent:     #d7827e;
+  --theme-accent-2:   #907aa9;
+  --theme-accent-rgb: 215, 130, 126;
+}
+
+html[data-light-theme="mint-frost"] {
+  --lt-bg:            #f0fdf7;
+  --lt-hero:          radial-gradient(ellipse 80% 55% at 50% -10%, rgba(16, 185, 129, 0.15), transparent 70%), radial-gradient(ellipse 60% 40% at 85% 30%, rgba(13, 148, 136, 0.11), transparent 65%), #f0fdf7;
+  --lt-section-alt:   rgba(220, 252, 238, 0.45);
+  --lt-surface:       rgba(240, 253, 247, 0.88);
+  --lt-card:          #ffffff;
+  --lt-card-soft:     rgba(255, 255, 255, 0.88);
+  --lt-chip:          #e6f9f0;
+  --lt-border:        rgba(16, 185, 129, 0.22);
+  --lt-shadow:        0 12px 30px -12px rgba(16, 185, 129, 0.14), 0 2px 6px rgba(6, 78, 59, 0.05);
+  --lt-grid:          rgba(13, 148, 136, 0.065);
+  --theme-accent:     #059669;
+  --theme-accent-2:   #0d9488;
+  --theme-accent-rgb: 5, 150, 105;
+}
+
+/* ── Light theme page & hero surfaces ── */
+html[data-light-theme]:not(.dark) body,
+html[data-light-theme]:not(.dark) main,
+html[data-light-theme]:not(.dark) .bg-\[\#f6f8ff\] {
+  background-color: var(--lt-bg) !important;
+}
+
+html[data-light-theme]:not(.dark) #hero {
+  background: var(--lt-hero) !important;
+}
+
+html[data-light-theme]:not(.dark) .grid-bg {
+  background-image:
+    linear-gradient(var(--lt-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--lt-grid) 1px, transparent 1px) !important;
+}
+
+/* ── Light theme alternating sections & navbar ── */
+html[data-light-theme]:not(.dark) .bg-white\/55 {
+  background-color: var(--lt-section-alt) !important;
+}
+
+html[data-light-theme]:not(.dark) .bg-white\/85 {
+  background-color: var(--lt-surface) !important;
+}
+
+/* ── Light theme cards, panels & chips ── */
+html[data-light-theme]:not(.dark) .bg-white {
+  background-color: var(--lt-card) !important;
+  box-shadow: var(--lt-shadow) !important;
+}
+
+html[data-light-theme]:not(.dark) .bg-white\/95,
+html[data-light-theme]:not(.dark) .bg-white\/90,
+html[data-light-theme]:not(.dark) .bg-white\/80,
+html[data-light-theme]:not(.dark) .bg-white\/70 {
+  background-color: var(--lt-card-soft) !important;
+  box-shadow: var(--lt-shadow) !important;
+}
+
+html[data-light-theme]:not(.dark) .bg-slate-50:not(:hover),
+html[data-light-theme]:not(.dark) .bg-slate-100:not(:hover),
+html[data-light-theme]:not(.dark) .bg-slate-100\/80:not(:hover),
+html[data-light-theme]:not(.dark) .bg-slate-100\/90:not(:hover) {
+  background-color: var(--lt-chip) !important;
+}
+
+/* ── Light theme borders ── */
+html[data-light-theme]:not(.dark) .border-slate-200,
+html[data-light-theme]:not(.dark) .border-slate-200\/70,
+html[data-light-theme]:not(.dark) .border-slate-200\/80,
+html[data-light-theme]:not(.dark) .border-slate-200\/90,
+html[data-light-theme]:not(.dark) .border-indigo-100\/80 {
+  border-color: var(--lt-border) !important;
 }

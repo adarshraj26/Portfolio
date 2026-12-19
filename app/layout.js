@@ -2,23 +2,20 @@ import AiPortfolioChat from "@/components/AiPortfolioChat";
 import CommandPalette from "@/components/CommandPalette";
 import CurrentlyWidget from "@/components/CurrentlyWidget";
 import CursorSpotlight from "@/components/CursorSpotlight";
-import { DevModeProvider } from "@/components/DevModeContext";
-import DevModeToggle from "@/components/DevModeToggle";
-import ExperimentalFeatures from "@/components/ExperimentalFeatures";
-import HireMeConfetti from "@/components/HireMeConfetti";
-import KonamiEasterEgg from "@/components/KonamiEasterEgg";
 import LoadingScreen from "@/components/LoadingScreen";
 import PageTransitionWrapper from "@/components/PageTransitionWrapper";
 import { RecruiterModeProvider } from "@/components/RecruiterModeContext";
-import RecruiterModeToggle from "@/components/RecruiterModeToggle";
 import ResumeViewer from "@/components/ResumeViewer";
-import { Inter } from "next/font/google";
+import ScrollProgressBar from "@/components/ScrollProgressBar";
+import VsCodeThemeSwitcher from "@/components/VsCodeThemeSwitcher";
 import "./globals.css";
 import { ThemeProvider } from "./providers";
 
-const inter = Inter({ subsets: ["latin"] });
-
 export const metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ||
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")
+  ),
   title: "Adarsh Raj | Full Stack Developer",
   description:
     "Full Stack Developer building scalable web applications and AI-driven solutions. React, Node.js, AWS, and more.",
@@ -51,23 +48,18 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={inter.className}>
+      <body className="font-sans">
         <ThemeProvider>
           <RecruiterModeProvider>
-            <DevModeProvider>
               <LoadingScreen />
+              <ScrollProgressBar />
               <CursorSpotlight />
               <CommandPalette />
-              <KonamiEasterEgg />
               <CurrentlyWidget />
               <ResumeViewer />
-              <HireMeConfetti />
-              <ExperimentalFeatures />
-              <DevModeToggle />
-              <RecruiterModeToggle />
+              <VsCodeThemeSwitcher />
               <AiPortfolioChat />
               <PageTransitionWrapper>{children}</PageTransitionWrapper>
-            </DevModeProvider>
           </RecruiterModeProvider>
         </ThemeProvider>
       </body>

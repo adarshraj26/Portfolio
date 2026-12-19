@@ -17,7 +17,7 @@ import SectionWrapper from "./SectionWrapper";
 /* ── Stats data ── */
 const STATS = [
   {
-    value:     10,
+    value:     12,
     suffix:    "+",
     label:     "Projects Built",
     desc:      "From AI platforms to cloud-native apps",
@@ -163,6 +163,8 @@ export default function DevStats() {
         label="By The Numbers"
         title="Developer"
         highlight="Stats"
+        variant="serif"
+        note="growing daily!"
         subtitle="A data-driven snapshot of my journey — projects shipped, technologies mastered, and milestones hit."
       />
 

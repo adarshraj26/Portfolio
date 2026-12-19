@@ -1,8 +1,8 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
-import { FiChevronDown, FiChevronUp, FiCloud, FiExternalLink, FiGithub } from "react-icons/fi";
+import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring } from "framer-motion";
+import { useRef, useState } from "react";
+import { FiChevronDown, FiChevronUp, FiCloud, FiExternalLink, FiGitBranch, FiGithub } from "react-icons/fi";
 import {
   SiCss,
   SiDart,
@@ -28,6 +28,7 @@ import {
   SiTypescript
 } from "react-icons/si";
 import { useInView } from "react-intersection-observer";
+import { TwinkleStar } from "./MotionDoodles";
 import ProjectExplainerModal from "./ProjectExplainerModal";
 import SectionHeading from "./SectionHeading";
 import SectionWrapper from "./SectionWrapper";
@@ -63,10 +64,12 @@ const techMeta = {
 /* ── Projects data ── */
 const projects = [
   {
+    archId: "complaint-routing",
     title: "Multilingual Complaint Auto-Routing System",
     description:
       "A local-first, offline AI/ML platform that automates municipal complaint classification, resolution ETA forecasting, and multi-factor smart officer routing.",
     tech: ["Python", "Streamlit", "Scikit-learn", "Hugging Face"],
+    metrics: ["93.3% Accuracy", "MAE ~2.25d", "384-d FAISS"],
     features: [
       "Offline multimodal ingestion (audio Whisper ASR, OpenCV video keyframes, multilingual text)",
       "Cross-lingual semantic matching via 384-d sentence transformer embeddings",
@@ -81,10 +84,12 @@ const projects = [
     demo: "https://complaint-auto-routing-system.streamlit.app/",
   },
   {
+    archId: "sensai",
     title: "SensAI – AI Career Coach",
     description:
       "An AI-powered career development platform that helps users generate resumes, prepare for interviews, and explore trending skills.",
     tech: ["React", "Tailwind CSS", "Gemini AI", "Prisma", "Next.js"],
+    metrics: ["AI Mock Interviews", "Resume Builder", "SSR + Prisma"],
     features: [
       "AI mock interview simulation",
       "AI resume and cover letter generation",
@@ -99,10 +104,12 @@ const projects = [
     demo: "https://sensai-ebon-five.vercel.app/",
   },
   {
+    archId: "jobtracker",
     title: "JobTracker – Application Tracker",
     description:
       "A full-stack job application tracking platform to organize applications, analyze progress, and manage job search documents in a single dashboard.",
     tech: ["React", "TypeScript", "Node.js", "Express.js", "MongoDB"],
+    metrics: ["TypeScript SPA", "Analytics Charts"],
     features: [
       "Application tracking dashboard",
       "Real-time job search analytics",
@@ -117,10 +124,12 @@ const projects = [
     demo: "https://application-manager-brown.vercel.app/",
   },
   {
+    archId: "hirrd",
     title: "Hirrd – Job Portal",
     description:
       "A full-stack job portal platform that connects job seekers with employers through a clean, modern interface for browsing and applying to opportunities.",
     tech: ["React", "Node.js", "MongoDB", "Tailwind CSS"],
+    metrics: ["Role-Based UI", "Smart Search"],
     features: [
       "Job listings and smart search",
       "Employer and job seeker profiles",
@@ -171,6 +180,7 @@ const projects = [
     demo: null,
   },
   {
+    archId: "carrental",
     title: "Car Rental Platform",
     description:
       "A full-stack car rental platform for browsing vehicles, making bookings, and managing rentals through a responsive web interface.",
@@ -305,11 +315,140 @@ const TechBadge = ({ name }) => {
   );
 };
 
-/* ── Individual project card ── */
+/* ── Mini Visual UI Preview Header ── */
+function ProjectVisualPreview({ project }) {
+  const host = project.demo
+    ? project.demo.replace(/^https?:\/\//, "").replace(/\/.*$/, "")
+    : `github.com/adarshraj26`;
+
+  const isML = project.category === "ML / AI";
+  const isAI = project.category === "AI Platform" || project.category === "AI Tool" || project.category === "SaaS";
+  const isCloud = project.category === "Cloud";
+  const isMobile = project.category === "Mobile App";
+
+  return (
+    <div className="relative h-28 px-4 pt-3 pb-3 flex flex-col justify-between overflow-hidden border-b dark:border-slate-700/50 border-slate-200">
+      {/* Subtle gradient ambient wash */}
+      <div className={`absolute inset-0 bg-gradient-to-br ${project.gradient} opacity-[0.14] group-hover:opacity-25 transition-opacity duration-300`} />
+
+      {/* Mini browser bar */}
+      <div className="relative z-10 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-rose-400/80" />
+          <span className="w-2 h-2 rounded-full bg-amber-400/80" />
+          <span className="w-2 h-2 rounded-full bg-emerald-400/80" />
+        </div>
+        <div className="flex-1 max-w-[190px] px-2.5 py-0.5 rounded-md dark:bg-slate-900/75 bg-white/85 border dark:border-slate-700/60 border-slate-200/80 text-[10px] font-mono dark:text-slate-400 text-slate-500 truncate text-center">
+          {host}
+        </div>
+        {project.demo ? (
+          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" title="Live deployment" />
+        ) : (
+          <span className="w-2 h-2 rounded-full dark:bg-slate-600 bg-slate-300" />
+        )}
+      </div>
+
+      {/* Category-tailored mini UI wireframe */}
+      <div className="relative z-10 flex items-end justify-between gap-3 pt-2">
+        {isML ? (
+          <div className="flex items-center gap-2 w-full">
+            {["Input", "Embed", "FAISS", "Route"].map((step, i) => (
+              <div key={step} className="flex items-center gap-1.5 flex-1">
+                <div className="flex-1 rounded-md px-1.5 py-1 dark:bg-slate-900/80 bg-white/90 border dark:border-slate-700/60 border-slate-200 text-center">
+                  <span className="block text-[9px] font-mono dark:text-slate-300 text-slate-700">{step}</span>
+                </div>
+                {i < 3 && <span className="text-[10px] text-cyan-400">→</span>}
+              </div>
+            ))}
+          </div>
+        ) : isAI ? (
+          <div className="w-full space-y-1.5">
+            <div className="flex items-center gap-1.5">
+              <span className={`w-4 h-4 rounded-md bg-gradient-to-br ${project.gradient} flex-shrink-0`} />
+              <div className="h-2.5 flex-1 rounded-full dark:bg-slate-900/70 bg-white/90 border dark:border-slate-700/50 border-slate-200" />
+            </div>
+            <div className="grid grid-cols-3 gap-1.5">
+              <div className="h-5 rounded-md dark:bg-slate-900/60 bg-white/80 border dark:border-slate-700/40 border-slate-200" />
+              <div className="h-5 rounded-md dark:bg-slate-900/60 bg-white/80 border dark:border-slate-700/40 border-slate-200" />
+              <div className="h-5 rounded-md dark:bg-cyan-500/20 bg-cyan-500/15 border border-cyan-500/30" />
+            </div>
+          </div>
+        ) : isCloud ? (
+          <div className="w-full flex items-center gap-2">
+            {["S3 UI", "Lambda", "DynamoDB"].map((layer) => (
+              <div key={layer} className="flex-1 rounded-md py-1.5 px-2 dark:bg-slate-900/75 bg-white/90 border dark:border-emerald-500/30 border-emerald-200 text-center">
+                <span className="text-[9px] font-mono text-emerald-400">{layer}</span>
+              </div>
+            ))}
+          </div>
+        ) : isMobile ? (
+          <div className="w-full flex items-center justify-center gap-2">
+            <div className="w-24 rounded-lg px-2 py-1 dark:bg-slate-900/80 bg-white/90 border dark:border-slate-700/60 border-slate-200 space-y-1">
+              <div className="h-1.5 w-10 rounded bg-orange-400/70" />
+              <div className="h-1.5 w-14 rounded dark:bg-slate-700 bg-slate-200 ml-auto" />
+            </div>
+            <div className="w-16 rounded-lg px-2 py-1 dark:bg-slate-900/80 bg-white/90 border dark:border-slate-700/60 border-slate-200 text-[9px] font-mono dark:text-slate-300 text-slate-600 text-center">
+              Flutter
+            </div>
+          </div>
+        ) : (
+          <div className="w-full grid grid-cols-3 gap-1.5">
+            <div className="h-8 rounded-md dark:bg-slate-900/70 bg-white/85 border dark:border-slate-700/50 border-slate-200 p-1.5 space-y-1">
+              <div className="h-1.5 w-6 rounded bg-cyan-400/70" />
+              <div className="h-1.5 w-9 rounded dark:bg-slate-700 bg-slate-200" />
+            </div>
+            <div className="h-8 rounded-md dark:bg-slate-900/70 bg-white/85 border dark:border-slate-700/50 border-slate-200 p-1.5 space-y-1">
+              <div className="h-1.5 w-8 rounded bg-blue-400/70" />
+              <div className="h-1.5 w-6 rounded dark:bg-slate-700 bg-slate-200" />
+            </div>
+            <div className="h-8 rounded-md dark:bg-slate-900/70 bg-white/85 border dark:border-slate-700/50 border-slate-200 p-1.5 space-y-1">
+              <div className="h-1.5 w-5 rounded bg-indigo-400/70" />
+              <div className="h-1.5 w-10 rounded dark:bg-slate-700 bg-slate-200" />
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ── Individual project card (3D tilt + magnetic cursor spotlight) ── */
 const ProjectCard = ({ project, index }) => {
   const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.08 });
+  const cardRef = useRef(null);
   const [expanded, setExpanded] = useState(false);
-  const [showExplainer, setShowExplainer] = useState(false);
+  const [modalTab, setModalTab] = useState(null); // "ai" | "arch" | null
+
+  /* Smooth 60fps 3D tilt & spotlight coordinates (no React state churn) */
+  const rawRotX = useMotionValue(0);
+  const rawRotY = useMotionValue(0);
+  const rawMx   = useMotionValue(-200);
+  const rawMy   = useMotionValue(-200);
+
+  const rotateX = useSpring(rawRotX, { stiffness: 220, damping: 20 });
+  const rotateY = useSpring(rawRotY, { stiffness: 220, damping: 20 });
+  const spotlightBg = useMotionTemplate`radial-gradient(280px circle at ${rawMx}px ${rawMy}px, rgba(var(--theme-accent-rgb), 0.14), transparent 75%)`;
+
+  function handleMouseMove(e) {
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    const nx = (px / rect.width - 0.5) * 2;  // -1 to 1
+    const ny = (py / rect.height - 0.5) * 2; // -1 to 1
+    rawRotX.set(-ny * 4.5);
+    rawRotY.set(nx * 4.5);
+    rawMx.set(px);
+    rawMy.set(py);
+  }
+
+  function handleMouseLeave() {
+    rawRotX.set(0);
+    rawRotY.set(0);
+    rawMx.set(-300);
+    rawMy.set(-300);
+  }
 
   const visibleFeatures = expanded ? project.features : project.features.slice(0, 3);
 
@@ -319,11 +458,15 @@ const ProjectCard = ({ project, index }) => {
       initial={{ opacity: 0, y: 35 }}
       animate={inView ? { opacity: 1, y: 0 } : {}}
       transition={{ duration: 0.55, delay: (index % 3) * 0.1, ease: "easeOut" }}
+      style={{ perspective: 1000 }}
       className="relative group flex flex-col h-full"
     >
-      {/* Featured ribbon */}
+      {/* Featured ribbon + hover TwinkleStar micro-doodle */}
       {project.featured && (
-        <div className="absolute -top-2.5 -right-2.5 z-10">
+        <div className="absolute -top-2.5 -right-2.5 z-20 flex items-center gap-1 pointer-events-none">
+          <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+            <TwinkleStar size={14} color="#FBBF24" />
+          </div>
           <span className="px-2.5 py-1 rounded-full text-xs font-bold
                            bg-gradient-to-r from-amber-400 to-orange-500
                            text-white shadow-lg">
@@ -332,14 +475,24 @@ const ProjectCard = ({ project, index }) => {
         </div>
       )}
 
-      <div className="flex flex-col h-full dark:bg-slate-800/60 bg-white rounded-2xl overflow-hidden
-                      border dark:border-slate-700/50 border-slate-200
-                      hover:border-cyan-500/40 hover:-translate-y-1.5
-                      hover:shadow-[0_16px_48px_rgba(0,0,0,0.3),0_0_0_1px_rgba(6,182,212,0.2)]
-                      transition-all duration-300">
+      <motion.div
+        ref={cardRef}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        style={{ rotateX, rotateY }}
+        className="relative flex flex-col h-full dark:bg-slate-800/60 bg-white rounded-2xl overflow-hidden
+                   border dark:border-slate-700/50 border-slate-200
+                   hover:border-cyan-500/45
+                   transition-[border-color] duration-200"
+      >
+        {/* Cursor-following magnetic radial glow */}
+        <motion.div
+          style={{ background: spotlightBg }}
+          className="pointer-events-none absolute inset-0 z-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+        />
 
-        {/* ── Gradient top bar ── */}
-        <div className={`h-1 w-full bg-gradient-to-r ${project.gradient}`} />
+        {/* ── Visual UI preview header ── */}
+        <ProjectVisualPreview project={project} />
 
         {/* ── Card header ── */}
         <div className="px-5 pt-5 pb-4 flex items-start justify-between gap-3">
@@ -384,6 +537,23 @@ const ProjectCard = ({ project, index }) => {
           <p className="text-sm dark:text-slate-400 text-slate-600 leading-relaxed">
             {project.description}
           </p>
+
+          {/* Verified metrics badges */}
+          {project.metrics && (
+            <div className="flex flex-wrap gap-1.5">
+              {project.metrics.map((metric) => (
+                <span
+                  key={metric}
+                  className="px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold
+                             dark:bg-emerald-500/10 bg-emerald-50
+                             dark:text-emerald-300 text-emerald-700
+                             border dark:border-emerald-500/25 border-emerald-200"
+                >
+                  {metric}
+                </span>
+              ))}
+            </div>
+          )}
 
           {/* Features */}
           <div className="flex-1">
@@ -461,29 +631,46 @@ const ProjectCard = ({ project, index }) => {
               )}
             </div>
 
-            {/* Explain button */}
-            <button
-              onClick={() => setShowExplainer(true)}
-              className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold
-                         dark:bg-violet-500/10 bg-violet-50
-                         dark:text-violet-300 text-violet-700
-                         dark:border-violet-500/25 border-violet-200 border
-                         hover:dark:bg-violet-500/20 hover:bg-violet-100
-                         hover:border-violet-400/50
-                         transition-all duration-200"
-            >
-              <SiOpenai className="w-3.5 h-3.5" />
-              Explain this project
-            </button>
+            {/* Explain & Architecture buttons */}
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={() => setModalTab("ai")}
+                className="flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold
+                           dark:bg-violet-500/10 bg-violet-50
+                           dark:text-violet-300 text-violet-700
+                           dark:border-violet-500/25 border-violet-200 border
+                           hover:dark:bg-violet-500/20 hover:bg-violet-100
+                           hover:border-violet-400/50
+                           transition-all duration-200"
+              >
+                <SiOpenai className="w-3.5 h-3.5" />
+                AI Explain
+              </button>
+
+              <button
+                onClick={() => setModalTab("arch")}
+                className="flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold
+                           dark:bg-cyan-500/10 bg-cyan-50
+                           dark:text-cyan-300 text-cyan-700
+                           dark:border-cyan-500/25 border-cyan-200 border
+                           hover:dark:bg-cyan-500/20 hover:bg-cyan-100
+                           hover:border-cyan-400/50
+                           transition-all duration-200"
+              >
+                <FiGitBranch className="w-3.5 h-3.5" />
+                Architecture
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      </motion.div>
 
-      {/* AI Explainer modal */}
-      {showExplainer && (
+      {/* AI Explainer & Architecture modal */}
+      {modalTab && (
         <ProjectExplainerModal
           project={project}
-          onClose={() => setShowExplainer(false)}
+          initialTab={modalTab}
+          onClose={() => setModalTab(null)}
         />
       )}
     </motion.div>
@@ -547,6 +734,8 @@ export default function Projects() {
         label="Projects"
         title="Things I've"
         highlight="Built"
+        variant="underline"
+        note="handcrafted!"
         subtitle={`${projects.length} projects spanning AI, full-stack, cloud, and mobile development.`}
       />
 
@@ -572,26 +761,40 @@ export default function Projects() {
         ))}
       </motion.div>
 
-      {/* Category filter tabs */}
+      {/* Category filter tabs with sliding layoutId pill */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        className="flex flex-wrap justify-center gap-2 mb-8"
+        className="flex flex-wrap justify-center gap-1.5 mb-8 p-1.5 rounded-full w-fit mx-auto
+                   dark:bg-slate-800/60 bg-white/90 border dark:border-slate-700/50 border-slate-200 shadow-sm"
       >
-        {FILTERS.map((filter) => (
-          <button
-            key={filter}
-            onClick={() => setActiveFilter(filter)}
-            className={`px-4 py-2 rounded-full text-sm font-medium border transition-all duration-200
-              ${activeFilter === filter
-                ? "bg-gradient-to-r from-cyan-500 to-blue-600 text-white border-transparent shadow-glow-cyan"
-                : "dark:bg-slate-800/50 bg-white dark:text-slate-300 text-slate-700 dark:border-slate-700/50 border-slate-200 hover:border-cyan-500/50 hover:text-cyan-400"
-              }`}
-          >
-            {filter}
-          </button>
-        ))}
+        {FILTERS.map((filter) => {
+          const isActive = activeFilter === filter;
+          return (
+            <button
+              key={filter}
+              onClick={() => setActiveFilter(filter)}
+              className={`relative px-4 py-1.5 rounded-full text-sm font-medium transition-colors duration-200
+                ${isActive
+                  ? "text-white"
+                  : "dark:text-slate-300 text-slate-600 hover:dark:text-white hover:text-slate-900"
+                }`}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="projects-filter-pill"
+                  transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  className="absolute inset-0 rounded-full shadow-md"
+                  style={{
+                    background: "linear-gradient(90deg, var(--theme-accent), var(--theme-accent-2))",
+                  }}
+                />
+              )}
+              <span className="relative z-10">{filter}</span>
+            </button>
+          );
+        })}
       </motion.div>
 
       {/* Projects grid — grid on desktop, horizontal scroll on mobile */}

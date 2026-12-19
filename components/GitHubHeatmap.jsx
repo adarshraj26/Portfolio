@@ -3,7 +3,7 @@
 import { motion } from "framer-motion";
 import { useTheme } from "next-themes";
 import { useEffect, useMemo, useState } from "react";
-import { FiActivity, FiGithub } from "react-icons/fi";
+import { FiActivity, FiExternalLink, FiGitCommit, FiGithub, FiStar } from "react-icons/fi";
 import SectionHeading from "./SectionHeading";
 import SectionWrapper from "./SectionWrapper";
 
@@ -64,11 +64,65 @@ function getMonthLabels(weeks) {
 const CELL = 13;
 const GAP  = 2;
 
+const LANG_COLORS = {
+  JavaScript: "#F7DF1E",
+  TypeScript: "#3178C6",
+  Python:     "#3776AB",
+  Dart:       "#0175C2",
+  HTML:       "#E34F26",
+  CSS:        "#1572B6",
+};
+
+const FALLBACK_REPOS = [
+  {
+    name: "complaint-auto-routing-system",
+    description: "Offline multimodal AI/ML platform automating municipal complaint priority & officer routing.",
+    language: "Python",
+    stargazers_count: 1,
+    pushed_at: new Date(Date.now() - 3 * 86400000).toISOString(),
+    html_url: "https://github.com/adarshraj26/complaint-auto-routing-system",
+  },
+  {
+    name: "smart-bookmark-app",
+    description: "Full-stack bookmarking workspace with tagging, categorization, and instant search.",
+    language: "JavaScript",
+    stargazers_count: 1,
+    pushed_at: new Date(Date.now() - 10 * 86400000).toISOString(),
+    html_url: "https://github.com/adarshraj26/smart-bookmark-app",
+  },
+  {
+    name: "AI-SaaS",
+    description: "Next.js + OpenAI multi-format AI SaaS studio for text, audio, video, and image generation.",
+    language: "TypeScript",
+    stargazers_count: 1,
+    pushed_at: new Date(Date.now() - 21 * 86400000).toISOString(),
+    html_url: "https://github.com/adarshraj26/AI-SaaS",
+  },
+  {
+    name: "Deep-Travels",
+    description: "Serverless car rental booking platform powered by React, AWS Lambda, and DynamoDB.",
+    language: "JavaScript",
+    stargazers_count: 1,
+    pushed_at: new Date(Date.now() - 30 * 86400000).toISOString(),
+    html_url: "https://github.com/adarshraj26/Deep-Travels",
+  },
+];
+
+function timeAgo(iso) {
+  const days = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86400000));
+  if (days === 0) return "today";
+  if (days === 1) return "1d ago";
+  if (days < 30) return `${days}d ago`;
+  const months = Math.floor(days / 30);
+  return `${months}mo ago`;
+}
+
 export default function GitHubHeatmap() {
   const [data, setData]       = useState([]);
   const [total, setTotal]     = useState(0);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed]   = useState(false);
+  const [repos, setRepos]     = useState(FALLBACK_REPOS);
 
   const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -92,6 +146,23 @@ export default function GitHubHeatmap() {
       }
     }
     fetchData();
+
+    async function fetchRepos() {
+      try {
+        const res = await fetch(
+          `https://api.github.com/users/${GITHUB_USERNAME}/repos?sort=pushed&per_page=6`
+        );
+        if (!res.ok) return;
+        const list = await res.json();
+        if (Array.isArray(list) && list.length > 0) {
+          const nonForks = list.filter((r) => !r.fork).slice(0, 4);
+          if (nonForks.length > 0) setRepos(nonForks);
+        }
+      } catch {
+        /* keep fallback repos */
+      }
+    }
+    fetchRepos();
   }, []);
 
   const weeks       = useMemo(() => buildWeeks(data), [data]);
@@ -104,6 +175,8 @@ export default function GitHubHeatmap() {
         label="GitHub Activity"
         title="Contribution"
         highlight="Heatmap"
+        variant="serif"
+        note="green squares!"
         subtitle="A visual record of my coding consistency over the past year."
       />
 
@@ -235,6 +308,78 @@ export default function GitHubHeatmap() {
             </div>
           </div>
         )}
+      </motion.div>
+
+      {/* ── Live Recently Shipped on GitHub ── */}
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.5, delay: 0.15 }}
+        className="max-w-4xl mx-auto mt-6"
+      >
+        <div className="flex items-center justify-between mb-3 px-1">
+          <div className="flex items-center gap-2">
+            <FiGitCommit className="w-4 h-4 text-cyan-400" />
+            <span className="text-xs font-mono uppercase tracking-widest dark:text-slate-400 text-slate-500 font-semibold">
+              Recently Shipped on GitHub
+            </span>
+          </div>
+          <a
+            href={`https://github.com/${GITHUB_USERNAME}?tab=repositories`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs font-mono text-cyan-400 hover:underline flex items-center gap-1"
+          >
+            All Repos <FiExternalLink className="w-3 h-3" />
+          </a>
+        </div>
+
+        <div className="grid sm:grid-cols-2 gap-3.5">
+          {repos.map((repo) => (
+            <a
+              key={repo.name}
+              href={repo.html_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group dark:bg-slate-800/50 bg-white rounded-xl p-4
+                         border dark:border-slate-700/50 border-slate-200
+                         hover:border-cyan-500/40 hover:-translate-y-0.5
+                         transition-all duration-200 flex flex-col justify-between gap-2.5"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-1">
+                  <span className="font-mono text-xs font-bold dark:text-white text-slate-900 group-hover:text-cyan-400 transition-colors truncate">
+                    {repo.name}
+                  </span>
+                  <FiExternalLink className="w-3.5 h-3.5 dark:text-slate-500 text-slate-400 group-hover:text-cyan-400 flex-shrink-0" />
+                </div>
+                <p className="text-xs dark:text-slate-400 text-slate-600 line-clamp-2 leading-relaxed">
+                  {repo.description || "Open-source engineering project by Adarsh Raj."}
+                </p>
+              </div>
+
+              <div className="flex items-center justify-between text-[11px] font-mono dark:text-slate-500 text-slate-400 pt-1">
+                <div className="flex items-center gap-3">
+                  {repo.language && (
+                    <span className="inline-flex items-center gap-1.5">
+                      <span
+                        className="w-2 h-2 rounded-full"
+                        style={{ backgroundColor: LANG_COLORS[repo.language] || "#22D3EE" }}
+                      />
+                      {repo.language}
+                    </span>
+                  )}
+                  <span className="inline-flex items-center gap-1">
+                    <FiStar className="w-3 h-3 text-amber-400" />
+                    {repo.stargazers_count ?? 0}
+                  </span>
+                </div>
+                <span>Updated {timeAgo(repo.pushed_at)}</span>
+              </div>
+            </a>
+          ))}
+        </div>
       </motion.div>
     </SectionWrapper>
   );

@@ -11,6 +11,9 @@ module.exports = {
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
         mono: ["JetBrains Mono", "monospace"],
+        serif: ["'Playfair Display'", "Georgia", "serif"],
+        brush: ["'Kaushan Script'", "'Caveat'", "cursive"],
+        hand: ["'Caveat'", "cursive"],
       },
       colors: {
         dark: {

@@ -1,30 +1,54 @@
 "use client";
 
 import { motion } from "framer-motion";
-import {
-    FiCloud,
-    FiCode,
-    FiServer,
-    FiZap,
-} from "react-icons/fi";
+import { FiBriefcase, FiCloud, FiCode, FiZap } from "react-icons/fi";
 import { useInView } from "react-intersection-observer";
 import CodingProfiles from "./CodingProfiles";
 import GitHubStatsFloat from "./GitHubStatsFloat";
+import { HandCircle, HandNote, TwinkleStar } from "./MotionDoodles";
 import SectionHeading from "./SectionHeading";
 import SectionWrapper from "./SectionWrapper";
 
-/* ── About cards data ── */
+/* ── Synced About stats (matches 12 projects, 2 internships, 3+ hackathons) ── */
 const stats = [
-  { value: "2+", label: "Years Learning", icon: FiCode },
-  { value: "5+", label: "Projects Built", icon: FiZap },
-  { value: "50+", label: "Users (Beta)", icon: FiServer },
-  { value: "3+", label: "Hackathons", icon: FiCloud },
+  {
+    value: "2+",
+    label: "Years Building",
+    sub: "Full-stack & AI apps",
+    icon: FiCode,
+    gradient: "from-cyan-400 to-blue-500",
+    glow: "rgba(34, 211, 238, 0.22)",
+    iconBox: "bg-cyan-500/15 text-cyan-400 border-cyan-500/30",
+  },
+  {
+    value: "12+",
+    label: "Projects Built",
+    sub: "Web, SaaS & ML",
+    icon: FiZap,
+    gradient: "from-indigo-400 to-purple-500",
+    glow: "rgba(129, 140, 248, 0.22)",
+    iconBox: "bg-purple-500/15 text-purple-400 border-purple-500/30",
+  },
+  {
+    value: "2",
+    label: "SWE Internships",
+    sub: "Flying Devs & HashedBit",
+    icon: FiBriefcase,
+    gradient: "from-emerald-400 to-teal-500",
+    glow: "rgba(16, 185, 129, 0.22)",
+    iconBox: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+  },
+  {
+    value: "3+",
+    label: "Hackathons",
+    sub: "SIH, Odisha & Flipkart",
+    icon: FiCloud,
+    gradient: "from-amber-400 to-orange-500",
+    glow: "rgba(245, 158, 11, 0.22)",
+    iconBox: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+  },
 ];
 
-/**
- * About — Professional summary section with
- * animated stat cards and bio.
- */
 export default function About() {
   const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.1 });
 
@@ -34,124 +58,135 @@ export default function About() {
         label="About Me"
         title="Who I"
         highlight="Am"
+        variant="circle"
+        note="builder at heart!"
         subtitle="A glimpse into my background, skills, and what drives me."
       />
 
-      <div className="grid lg:grid-cols-2 gap-12 items-center">
-        {/* Left: Bio text */}
+      <div ref={ref} className="grid lg:grid-cols-12 gap-8 items-stretch">
+        {/* Left 7 cols — Bento Narrative Card */}
         <motion.div
-          ref={ref}
-          initial={{ opacity: 0, x: -40 }}
-          animate={inView ? { opacity: 1, x: 0 } : {}}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-          className="space-y-6"
+          initial={{ opacity: 0, y: 18 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.55, ease: "easeOut" }}
+          className="lg:col-span-7 relative overflow-hidden dark:bg-slate-800/65 bg-white rounded-2xl p-6 sm:p-8
+                     border dark:border-slate-700/60 border-slate-200 shadow-sm
+                     flex flex-col justify-between gap-6"
         >
-          <p className="text-base sm:text-lg dark:text-slate-300 text-slate-700 leading-relaxed">
-            I&apos;m a{" "}
-            <span className="text-cyan-400 font-semibold">Full Stack Developer</span>{" "}
-            with a passion for building scalable web applications and AI-driven solutions
-            that make a real difference.
-          </p>
-          <p className="text-base sm:text-lg dark:text-slate-400 text-slate-600 leading-relaxed">
-            Skilled in{" "}
-            <span className="dark:text-slate-200 text-slate-800 font-medium">
-              React, Node.js, cloud technologies
-            </span>
-            , and modern web development practices. I thrive in collaborative environments
-            and love solving complex problems with clean, efficient code.
-          </p>
-          <p className="text-base sm:text-lg dark:text-slate-400 text-slate-600 leading-relaxed">
-            Completed my{" "}
-            <span className="dark:text-slate-200 text-slate-800 font-medium">
-              MCA from Pimpri Chinchwad University
-            </span>{" "}
-            (2023–2025), and continuously building products that deliver user-centric experiences.
-          </p>
+          <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-500" />
+          <div className="pointer-events-none absolute -right-10 -top-10 w-32 h-32 rounded-full bg-cyan-500/10 blur-2xl" />
 
-          {/* Quick facts */}
-          <div className="flex flex-wrap gap-2 pt-2">
-            {[
-              "🎓 MCA Graduate",
-              "💼 Open to Work",
-              "📍 India",
-              "⚡ AI Enthusiast",
-            ].map((fact) => (
-              <span
-                key={fact}
-                className="px-3 py-1.5 rounded-lg text-sm font-medium
-                           dark:bg-slate-800 bg-slate-100
-                           dark:text-slate-300 text-slate-700
-                           border dark:border-slate-700/60 border-slate-200"
-              >
-                {fact}
+          <div className="relative space-y-5">
+            <p className="text-base sm:text-lg dark:text-slate-300 text-slate-700 leading-relaxed">
+              I&apos;m a{" "}
+              <span className="font-serif italic text-xl sm:text-[1.35rem] font-semibold text-cyan-400">
+                Full Stack Developer
+              </span>{" "}
+              with a passion for building{" "}
+              <span className="font-hand text-2xl font-bold dark:text-sky-300 text-sky-600">
+                scalable web apps
+              </span>{" "}
+              and{" "}
+              <HandCircle stroke="#A5B4FC" delay={0.25}>
+                <span className="font-semibold dark:text-indigo-300 text-indigo-600">
+                  AI-driven solutions
+                </span>
+              </HandCircle>{" "}
+              that make a real difference.
+            </p>
+
+            <p className="text-base sm:text-lg dark:text-slate-400 text-slate-600 leading-relaxed">
+              Skilled in{" "}
+              <span className="font-serif italic font-semibold dark:text-slate-100 text-slate-900">
+                React, Node.js, cloud technologies
               </span>
-            ))}
+              , and modern web development practices. I thrive in collaborative environments
+              and love solving complex problems with{" "}
+              <span className="font-hand text-xl sm:text-2xl font-bold text-emerald-400">
+                clean, efficient code.
+              </span>
+            </p>
+
+            <p className="text-base sm:text-lg dark:text-slate-400 text-slate-600 leading-relaxed">
+              Completed my{" "}
+              <span className="font-serif italic font-semibold dark:text-slate-100 text-slate-900">
+                MCA from Pimpri Chinchwad University
+              </span>{" "}
+              (2023–2025), and continuously building products that deliver{" "}
+              <span className="font-hand text-xl sm:text-2xl font-bold text-pink-400">
+                delightful user experiences.
+              </span>
+            </p>
+          </div>
+
+          <div className="relative space-y-4 pt-4 border-t dark:border-slate-700/50 border-slate-200">
+            <HandNote color="text-cyan-400">
+              always learning &amp; shipping!
+            </HandNote>
+
+            <div className="flex flex-wrap gap-2">
+              {[
+                "🎓 MCA Graduate",
+                "💼 Open to Work",
+                "📍 India",
+                "⚡ AI Enthusiast",
+              ].map((fact) => (
+                <span
+                  key={fact}
+                  className="px-3 py-1.5 rounded-full text-xs sm:text-sm font-medium
+                             dark:bg-slate-900/70 bg-slate-100
+                             dark:text-slate-300 text-slate-700
+                             border dark:border-slate-700/60 border-slate-200"
+                >
+                  {fact}
+                </span>
+              ))}
+            </div>
           </div>
         </motion.div>
 
-        {/* Right: Stats grid */}
-        <motion.div
-          initial={{ opacity: 0, x: 40 }}
-          animate={inView ? { opacity: 1, x: 0 } : {}}
-          transition={{ duration: 0.7, ease: "easeOut", delay: 0.2 }}
-          className="grid grid-cols-2 gap-4"
-        >
-          {stats.map(({ value, label, icon: Icon }, i) => {
-            // Assign a different color for each box (border and bg)
-            const colorStyles = [
-              {
-                border: "border-t-4 border-cyan-400",
-                bg: "bg-cyan-50",
-                icon: "text-cyan-400 bg-cyan-100",
-              },
-              {
-                border: "border-t-4 border-purple-400",
-                bg: "bg-purple-50",
-                icon: "text-purple-400 bg-purple-100",
-              },
-              {
-                border: "border-t-4 border-emerald-400",
-                bg: "bg-emerald-50",
-                icon: "text-emerald-400 bg-emerald-100",
-              },
-              {
-                border: "border-t-4 border-orange-400",
-                bg: "bg-orange-50",
-                icon: "text-orange-400 bg-orange-100",
-              },
-              {
-                border: "border-t-4 border-blue-400",
-                bg: "bg-blue-50",
-                icon: "text-blue-400 bg-blue-100",
-              },
-              {
-                border: "border-t-4 border-pink-400",
-                bg: "bg-pink-50",
-                icon: "text-pink-400 bg-pink-100",
-              },
-            ];
-            const style = colorStyles[i % colorStyles.length];
-            return (
-              <motion.div
-                key={label}
-                initial={{ opacity: 0, scale: 0.85 }}
-                animate={inView ? { opacity: 1, scale: 1 } : {}}
-                transition={{ delay: 0.3 + i * 0.1, duration: 0.5 }}
-                className={`group text-center border border-slate-200 dark:border-slate-700/50 rounded-2xl p-6 transition-all duration-300 ${style.border} ${style.bg} dark:bg-slate-800/60`}
-              >
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center mx-auto mb-3 ${style.icon}`}>
-                  <Icon className="w-5 h-5" />
-                </div>
-                <p className="text-3xl font-black dark:text-white text-slate-900 mb-1">
+        {/* Right 5 cols — Unified Bento Stat Cards */}
+        <div className="lg:col-span-5 grid grid-cols-2 gap-4">
+          {stats.map(({ value, label, sub, icon: Icon, gradient, glow, iconBox }, i) => (
+            <motion.div
+              key={label}
+              initial={{ opacity: 0, y: 16 }}
+              animate={inView ? { opacity: 1, y: 0 } : {}}
+              transition={{ delay: 0.12 + i * 0.08, duration: 0.45 }}
+              whileHover={{ y: -4 }}
+              className="group relative overflow-hidden dark:bg-slate-800/65 bg-white rounded-2xl p-5
+                         border dark:border-slate-700/60 border-slate-200
+                         hover:border-cyan-500/40 shadow-sm
+                         hover:shadow-[0_14px_34px_-10px_rgba(6,182,212,0.22)]
+                         transition-all duration-300 flex flex-col justify-between"
+            >
+              <div className={`absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r ${gradient} opacity-80 group-hover:opacity-100`} />
+              <div
+                className="pointer-events-none absolute -right-6 -top-6 w-20 h-20 rounded-full blur-xl opacity-15 group-hover:opacity-40 transition-opacity"
+                style={{ backgroundColor: glow }}
+              />
+              <span className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <TwinkleStar size={12} color="#22D3EE" />
+              </span>
+
+              <div className={`w-10 h-10 rounded-xl border flex items-center justify-center mb-4 group-hover:scale-110 transition-transform ${iconBox}`}>
+                <Icon className="w-4 h-4" />
+              </div>
+
+              <div>
+                <p className="text-3xl font-black dark:text-white text-slate-900 font-mono leading-none mb-1.5">
                   {value}
                 </p>
-                <p className="text-xs dark:text-slate-400 text-slate-500 font-medium">
+                <p className="text-xs font-bold dark:text-slate-200 text-slate-800">
                   {label}
                 </p>
-              </motion.div>
-            );
-          })}
-        </motion.div>
+                <p className="text-[11px] dark:text-slate-400 text-slate-500 mt-0.5">
+                  {sub}
+                </p>
+              </div>
+            </motion.div>
+          ))}
+        </div>
       </div>
 
       <CodingProfiles />

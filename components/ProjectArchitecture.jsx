@@ -1,8 +1,9 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
-import { FiChevronDown, FiInfo, FiX } from "react-icons/fi";
+import { useEffect, useState } from "react";
+import { FiActivity, FiInfo, FiPlay, FiSquare, FiX } from "react-icons/fi";
+import { DataFlowConnector } from "./MotionDoodles";
 import SectionHeading from "./SectionHeading";
 import SectionWrapper from "./SectionWrapper";
 
@@ -296,8 +297,38 @@ const ARCH_PROJECTS = [
   },
 ];
 
+/* ── Curved SVG split/merge connector for 2-node parallel branches ── */
+function BranchFlowConnector({ mode = "split", active = false }) {
+  const strokeColor = active
+    ? "rgba(var(--theme-accent-rgb), 0.75)"
+    : "rgba(var(--theme-accent-rgb), 0.3)";
+  const leftPath =
+    mode === "split"
+      ? "M 140 0 C 140 20, 62 18, 62 38"
+      : "M 62 0 C 62 20, 140 18, 140 38";
+  const rightPath =
+    mode === "split"
+      ? "M 140 0 C 140 20, 218 18, 218 38"
+      : "M 218 0 C 218 20, 140 18, 140 38";
+
+  return (
+    <div className="flex justify-center py-0.5 pointer-events-none select-none w-full">
+      <svg width="280" height="38" viewBox="0 0 280 38" className="overflow-visible max-w-full">
+        <path d={leftPath} fill="none" stroke={strokeColor} strokeWidth={active ? 2.2 : 1.7} strokeDasharray="4 4" />
+        <path d={rightPath} fill="none" stroke={strokeColor} strokeWidth={active ? 2.2 : 1.7} strokeDasharray="4 4" />
+        <circle r={active ? 4 : 3} fill="var(--theme-accent)">
+          <animateMotion dur={active ? "0.85s" : "1.7s"} repeatCount="indefinite" path={leftPath} />
+        </circle>
+        <circle r={active ? 4 : 3} fill="var(--theme-accent-2)">
+          <animateMotion dur={active ? "0.85s" : "1.7s"} begin="0.25s" repeatCount="indefinite" path={rightPath} />
+        </circle>
+      </svg>
+    </div>
+  );
+}
+
 /* ── Single architecture node ── */
-function ArchNode({ node, isActive, onClick }) {
+function ArchNode({ node, isActive, isSimulating = false, onClick }) {
   return (
     <button
       onClick={onClick}
@@ -305,14 +336,24 @@ function ArchNode({ node, isActive, onClick }) {
         relative flex flex-col items-center text-center px-4 py-3.5 rounded-xl w-full
         min-w-[120px] max-w-[180px] mx-auto
         border transition-all duration-200 cursor-pointer select-none
-        ${isActive
-          ? "dark:bg-slate-700/90 bg-white border-cyan-400/70 shadow-[0_0_24px_rgba(6,182,212,0.25)]"
-          : "dark:bg-slate-800/70 bg-white/80 dark:border-slate-700/50 border-slate-200 hover:border-cyan-500/50 hover:-translate-y-0.5 hover:shadow-md"
+        ${isSimulating
+          ? "dark:bg-slate-700/95 bg-white border-cyan-400 scale-[1.04] shadow-[0_0_28px_rgba(var(--theme-accent-rgb),0.45)]"
+          : isActive
+            ? "dark:bg-slate-700/90 bg-white border-cyan-400/70 shadow-[0_0_24px_rgba(6,182,212,0.25)]"
+            : "dark:bg-slate-800/70 bg-white/80 dark:border-slate-700/50 border-slate-200 hover:border-cyan-500/50 hover:-translate-y-0.5 hover:shadow-md"
         }
       `}
     >
       {/* Top accent bar */}
       <div className={`absolute top-0 left-3 right-3 h-0.5 rounded-full bg-gradient-to-r ${node.gradient}`} />
+
+      {/* Live simulation indicator dot */}
+      {isSimulating && (
+        <span className="absolute top-2 left-2 flex h-2.5 w-2.5">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
+        </span>
+      )}
 
       <span className="text-2xl mb-1.5 mt-0.5">{node.icon}</span>
       <span className="text-xs font-bold dark:text-white text-slate-900 leading-tight">{node.label}</span>
@@ -326,28 +367,251 @@ function ArchNode({ node, isActive, onClick }) {
       {/* Info hint */}
       <FiInfo
         className={`absolute top-2 right-2 w-3 h-3 transition-colors
-                    ${isActive ? "text-cyan-400" : "dark:text-slate-600 text-slate-300"}`}
+                    ${isActive || isSimulating ? "text-cyan-400" : "dark:text-slate-600 text-slate-300"}`}
       />
     </button>
   );
 }
 
+/* ── Match project or synthesize pipeline ── */
+function resolveArchitecture(project) {
+  if (!project) return ARCH_PROJECTS[0];
+  if (project.archId) {
+    const found = ARCH_PROJECTS.find((p) => p.id === project.archId);
+    if (found) return found;
+  }
+  const titleLower = (project.title || "").toLowerCase();
+  const byTitle = ARCH_PROJECTS.find((p) => titleLower.includes(p.id) || titleLower.includes(p.title.toLowerCase()));
+  if (byTitle) return byTitle;
+
+  const [uiTech = "React", apiTech = "Node.js", dataTech = "Cloud / DB"] = project.tech || [];
+  return {
+    id: titleLower.replace(/\s+/g, "-"),
+    title: project.title,
+    category: project.category || "Application",
+    gradient: project.gradient || "from-cyan-500 to-blue-600",
+    rows: [
+      [
+        {
+          id: "client",
+          label: `${uiTech} Client`,
+          sublabel: "Presentation",
+          icon: "🖥️",
+          gradient: "from-cyan-500 to-blue-500",
+          detail: `Interactive user interface built with ${uiTech}, providing responsive layouts and fast state updates.`,
+        },
+      ],
+      [
+        {
+          id: "logic",
+          label: `${apiTech} Core`,
+          sublabel: "Logic & API",
+          icon: "⚙️",
+          gradient: "from-indigo-500 to-violet-600",
+          detail: project.description || `Core application orchestration powered by ${(project.tech || []).join(", ")}.`,
+        },
+      ],
+      [
+        {
+          id: "storage",
+          label: `${dataTech}`,
+          sublabel: "Data / Runtime",
+          icon: "🗄️",
+          gradient: "from-emerald-500 to-teal-600",
+          detail: `Handles persistence, integrations, and key capabilities: ${(project.features || []).slice(0, 2).join("; ")}.`,
+        },
+      ],
+    ],
+  };
+}
+
+/* ── Shared interactive pipeline renderer with Simulate Data Flow mode ── */
+function PipelineFlowView({ arch, compact = false }) {
+  const [activeNode, setActiveNode] = useState(arch.rows?.[0]?.[0]?.id ?? null);
+  const [simulating, setSimulating] = useState(false);
+  const [simRow, setSimRow]         = useState(-1);
+
+  useEffect(() => {
+    setSimulating(false);
+    setSimRow(-1);
+    setActiveNode(compact ? (arch.rows?.[0]?.[0]?.id ?? null) : null);
+  }, [arch.id, compact]);
+
+  useEffect(() => {
+    if (!simulating) return;
+    setSimRow(0);
+    setActiveNode(arch.rows[0]?.[0]?.id ?? null);
+
+    let step = 0;
+    const timer = setInterval(() => {
+      step += 1;
+      if (step >= arch.rows.length) {
+        setSimulating(false);
+        setSimRow(-1);
+        clearInterval(timer);
+        return;
+      }
+      setSimRow(step);
+      setActiveNode(arch.rows[step]?.[0]?.id ?? null);
+    }, 1050);
+
+    return () => clearInterval(timer);
+  }, [simulating, arch]);
+
+  const activeDetail = arch.rows.flat().find((n) => n.id === activeNode);
+  const simStageLabel = simRow >= 0
+    ? arch.rows[simRow]?.map((n) => n.label).join(" + ")
+    : null;
+
+  return (
+    <div className="space-y-4">
+      {/* Simulation control bar & live stage ticker */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+        <button
+          onClick={() => {
+            if (simulating) {
+              setSimulating(false);
+              setSimRow(-1);
+            } else {
+              setSimulating(true);
+            }
+          }}
+          className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200
+            ${simulating
+              ? "dark:bg-rose-500/15 bg-rose-50 dark:text-rose-300 text-rose-600 dark:border-rose-500/40 border-rose-200"
+              : "dark:bg-cyan-500/10 bg-sky-50 dark:text-cyan-300 text-sky-700 dark:border-cyan-500/35 border-sky-200 hover:scale-[1.03]"
+            }`}
+        >
+          {simulating ? (
+            <>
+              <FiSquare className="w-3 h-3 fill-current" />
+              Stop Simulation
+            </>
+          ) : (
+            <>
+              <FiPlay className="w-3 h-3 fill-current" />
+              Simulate Data Flow
+            </>
+          )}
+        </button>
+
+        <div className="flex items-center gap-1.5 text-[11px] font-mono dark:text-slate-400 text-slate-600">
+          <FiActivity className={`w-3.5 h-3.5 ${simulating ? "text-emerald-400 animate-pulse" : "dark:text-slate-500 text-slate-400"}`} />
+          {simulating && simStageLabel ? (
+            <span>
+              Stage <strong className="dark:text-cyan-300 text-sky-600">{simRow + 1}/{arch.rows.length}</strong>: {simStageLabel}
+            </span>
+          ) : (
+            <span>{arch.rows.length} stages • click any node</span>
+          )}
+        </div>
+      </div>
+
+      {/* Flow diagram */}
+      <div className="flex flex-col items-center">
+        {arch.rows.map((row, rowIdx) => {
+          const prevLen = rowIdx > 0 ? arch.rows[rowIdx - 1].length : 1;
+          const currLen = row.length;
+          const branchMode = prevLen === 1 && currLen > 1 ? "split" : prevLen > 1 && currLen === 1 ? "merge" : null;
+          const edgeActive = simulating && (simRow === rowIdx || simRow === rowIdx - 1);
+
+          return (
+            <div key={rowIdx} className="w-full flex flex-col items-center">
+              {rowIdx > 0 && (
+                branchMode ? (
+                  <BranchFlowConnector mode={branchMode} active={edgeActive} />
+                ) : (
+                  <DataFlowConnector height={32} delay={rowIdx * 0.2} />
+                )
+              )}
+
+              <div className="relative flex items-center justify-center gap-3 w-full">
+                {row.map((node) => (
+                  <motion.div
+                    key={node.id}
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
+                    className="z-10 flex-1"
+                    style={{ maxWidth: compact ? 190 : 180 }}
+                  >
+                    <ArchNode
+                      node={node}
+                      isActive={activeNode === node.id}
+                      isSimulating={simulating && simRow === rowIdx}
+                      onClick={() => {
+                        setSimulating(false);
+                        setSimRow(-1);
+                        setActiveNode(activeNode === node.id ? null : node.id);
+                      }}
+                    />
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Detail panel */}
+      <AnimatePresence mode="wait">
+        {activeDetail && (
+          <motion.div
+            key={activeDetail.id}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 6 }}
+            transition={{ duration: 0.22 }}
+            className="dark:bg-slate-800/80 bg-white rounded-xl p-4 border dark:border-cyan-500/30 border-slate-200"
+          >
+            <div className="flex items-start gap-3">
+              <span className="text-xl flex-shrink-0">{activeDetail.icon}</span>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap mb-1">
+                  <span className="font-bold text-sm dark:text-white text-slate-900">
+                    {activeDetail.label}
+                  </span>
+                  <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full bg-gradient-to-r ${activeDetail.gradient} text-white`}>
+                    {activeDetail.sublabel}
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm dark:text-slate-300 text-slate-600 leading-relaxed">
+                  {activeDetail.detail}
+                </p>
+              </div>
+              <button
+                onClick={() => setActiveNode(null)}
+                className="dark:text-slate-500 text-slate-400 hover:text-red-400 transition-colors"
+                aria-label="Close node detail"
+              >
+                <FiX className="w-4 h-4" />
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {!activeNode && (
+        <p className="text-center text-xs dark:text-slate-500 text-slate-400 font-mono">
+          Click any node above to inspect its role in the pipeline
+        </p>
+      )}
+    </div>
+  );
+}
+
+/**
+ * EmbeddedArchitectureDiagram — Interactive node-by-node pipeline diagram
+ * with animated DataFlowConnector SVGs and live flow simulation, designed for ProjectExplainerModal.
+ */
+export function EmbeddedArchitectureDiagram({ project }) {
+  const arch = resolveArchitecture(project);
+  return <PipelineFlowView arch={arch} compact />;
+}
+
 /* ── Component ── */
 export default function ProjectArchitecture() {
   const [activeProject, setActiveProject] = useState(0);
-  const [activeNode, setActiveNode]       = useState(null);
-
-  const project     = ARCH_PROJECTS[activeProject];
-  const activeDetail = project.rows.flat().find((n) => n.id === activeNode);
-
-  function handleNodeClick(nodeId) {
-    setActiveNode(activeNode === nodeId ? null : nodeId);
-  }
-
-  function switchProject(idx) {
-    setActiveProject(idx);
-    setActiveNode(null);
-  }
+  const project = ARCH_PROJECTS[activeProject];
 
   return (
     <SectionWrapper id="architecture" alternate>
@@ -355,7 +619,7 @@ export default function ProjectArchitecture() {
         label="Architecture"
         title="Project"
         highlight="Diagrams"
-        subtitle="Visualize how each project is built — click any component to explore its role."
+        subtitle="Visualize how each project is built — click any component or simulate live packet flow."
       />
 
       {/* Project selector tabs */}
@@ -368,7 +632,7 @@ export default function ProjectArchitecture() {
         {ARCH_PROJECTS.map((p, i) => (
           <button
             key={p.id}
-            onClick={() => switchProject(i)}
+            onClick={() => setActiveProject(i)}
             className={`px-4 py-2 rounded-full text-sm font-medium border transition-all duration-200
               ${activeProject === i
                 ? `bg-gradient-to-r ${p.gradient} text-white border-transparent shadow-md scale-105`
@@ -391,100 +655,7 @@ export default function ProjectArchitecture() {
             exit={{ opacity: 0, y: -16 }}
             transition={{ duration: 0.35 }}
           >
-            {/* Flow diagram */}
-            <div className="flex flex-col items-center">
-              {project.rows.map((row, rowIdx) => (
-                <div key={rowIdx} className="w-full flex flex-col items-center">
-
-                  {/* Connector arrow from previous row */}
-                  {rowIdx > 0 && (
-                    <div className="flex flex-col items-center py-1">
-                      <div className="w-px h-5 dark:bg-slate-700 bg-slate-300" />
-                      <FiChevronDown className="w-4 h-4 -mt-1 dark:text-slate-500 text-slate-400" />
-                    </div>
-                  )}
-
-                  {/* Row of nodes */}
-                  <div className="relative flex items-center justify-center gap-4 w-full">
-                    {/* Horizontal dashed connector for parallel nodes */}
-                    {row.length > 1 && (
-                      <div
-                        className="absolute top-1/2 -translate-y-1/2 left-[calc(50%-90px)] right-[calc(50%-90px)]
-                                   border-t-2 border-dashed dark:border-slate-700 border-slate-300 pointer-events-none"
-                      />
-                    )}
-
-                    {row.map((node) => (
-                      <motion.div
-                        key={node.id}
-                        whileHover={{ scale: 1.03 }}
-                        whileTap={{ scale: 0.97 }}
-                        className="z-10 flex-1"
-                        style={{ maxWidth: 180 }}
-                      >
-                        <ArchNode
-                          node={node}
-                          isActive={activeNode === node.id}
-                          onClick={() => handleNodeClick(node.id)}
-                        />
-                      </motion.div>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Detail panel */}
-            <AnimatePresence>
-              {activeDetail && (
-                <motion.div
-                  key={activeDetail.id}
-                  initial={{ opacity: 0, y: 8, height: 0 }}
-                  animate={{ opacity: 1, y: 0, height: "auto" }}
-                  exit={{ opacity: 0, y: 8, height: 0 }}
-                  transition={{ duration: 0.3 }}
-                  className="overflow-hidden mt-6"
-                >
-                  <div
-                    className="dark:bg-slate-800/80 bg-white rounded-2xl p-4
-                               border dark:border-slate-700/50 border-slate-200"
-                  >
-                    <div className="flex items-start gap-3">
-                      <span className="text-2xl mt-0.5 flex-shrink-0">{activeDetail.icon}</span>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap mb-2">
-                          <span className="font-bold dark:text-white text-slate-900">
-                            {activeDetail.label}
-                          </span>
-                          <span
-                            className={`text-[10px] font-mono px-2 py-0.5 rounded-full
-                                        bg-gradient-to-r ${activeDetail.gradient} text-white`}
-                          >
-                            {activeDetail.sublabel}
-                          </span>
-                        </div>
-                        <p className="text-sm dark:text-slate-300 text-slate-600 leading-relaxed">
-                          {activeDetail.detail}
-                        </p>
-                      </div>
-                      <button
-                        onClick={() => setActiveNode(null)}
-                        className="flex-shrink-0 dark:text-slate-600 text-slate-400
-                                   hover:text-red-400 transition-colors mt-0.5"
-                      >
-                        <FiX className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {!activeNode && (
-              <p className="text-center text-xs dark:text-slate-600 text-slate-400 mt-6 font-mono">
-                Click any component to see its role in the architecture
-              </p>
-            )}
+            <PipelineFlowView arch={project} />
           </motion.div>
         </AnimatePresence>
       </div>

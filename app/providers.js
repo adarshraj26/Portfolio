@@ -9,6 +9,7 @@ export function ThemeProvider({ children }) {
       attribute="class"
       defaultTheme="dark"
       enableSystem={true}
+      disableTransitionOnChange
     >
       {children}
     </NextThemesProvider>

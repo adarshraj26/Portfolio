@@ -30,7 +30,7 @@ const scrollToTop = () =>
  */
 export default function Footer() {
   return (
-    <footer className="relative dark:bg-slate-900 bg-slate-100 border-t dark:border-slate-800 border-slate-200">
+    <footer className="relative dark:bg-slate-900 bg-white/90 border-t dark:border-slate-800 border-indigo-200/60">
       {/* Top gradient divider */}
       <div className="h-px bg-gradient-to-r from-transparent via-cyan-500/50 to-transparent" />
 
@@ -48,7 +48,9 @@ export default function Footer() {
               </span>
             </div>
             <p className="text-sm dark:text-slate-400 text-slate-600 leading-relaxed mb-4">
-              Full Stack Developer building scalable web apps and AI-driven solutions.
+              <span className="font-serif italic dark:text-slate-200 text-slate-800">Full Stack Developer</span>{" "}
+              building scalable web apps &amp;{" "}
+              <span className="font-hand text-xl font-bold text-cyan-400">AI-driven solutions.</span>
             </p>
             {/* Social icons */}
             <div className="flex items-center gap-2">

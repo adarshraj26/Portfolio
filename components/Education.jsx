@@ -1,20 +1,25 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { FiBookOpen, FiCalendar, FiMapPin } from "react-icons/fi";
-import { useInView } from "react-intersection-observer";
+import { FiAward, FiBookOpen, FiCalendar, FiCheckCircle, FiMapPin } from "react-icons/fi";
+import { HandNote, TwinkleStar } from "./MotionDoodles";
 import SectionHeading from "./SectionHeading";
 import SectionWrapper from "./SectionWrapper";
 
-/* ── Education data ── */
 const education = [
   {
+    tag: "MCA",
     degree: "Master of Computer Applications (MCA)",
     institution: "Pimpri Chinchwad University",
     location: "Pune, Maharashtra",
     period: "2023 – 2025",
     status: "Completed",
-    color: "from-cyan-500 to-blue-600",
+    color: "from-cyan-400 to-blue-600",
+    glowColor: "rgba(34, 211, 238, 0.25)",
+    ringColor: "rgba(34, 211, 238, 0.45)",
+    pillBg: "bg-cyan-500/15 text-cyan-400 border-cyan-500/30",
+    note: "postgrad · AI & cloud!",
+    noteColor: "text-cyan-400",
     icon: "🎓",
     highlights: [
       "Focus on Full Stack Development and Cloud Computing",
@@ -23,12 +28,18 @@ const education = [
     ],
   },
   {
+    tag: "BCA",
     degree: "Bachelor of Computer Applications (BCA)",
     institution: "Trident Academy of Creative Technology",
     location: "Bhubaneswar, Odisha",
     period: "2020 – 2023",
     status: "Completed",
-    color: "from-violet-500 to-purple-600",
+    color: "from-violet-400 to-purple-600",
+    glowColor: "rgba(167, 139, 250, 0.25)",
+    ringColor: "rgba(167, 139, 250, 0.45)",
+    pillBg: "bg-purple-500/15 text-purple-400 border-purple-500/30",
+    note: "CS foundation!",
+    noteColor: "text-purple-400",
     icon: "🏫",
     highlights: [
       "Core foundation in Computer Science and Programming",
@@ -37,12 +48,18 @@ const education = [
     ],
   },
   {
+    tag: "HSC",
     degree: "HSC – Science (PCM)",
     institution: "DAV Public School",
     location: null,
     period: "2018 – 2020",
     status: "Completed",
-    color: "from-emerald-500 to-teal-600",
+    color: "from-emerald-400 to-teal-600",
+    glowColor: "rgba(16, 185, 129, 0.22)",
+    ringColor: "rgba(52, 211, 153, 0.45)",
+    pillBg: "bg-emerald-500/15 text-emerald-400 border-emerald-500/30",
+    note: "PCM stream!",
+    noteColor: "text-emerald-400",
     icon: "📗",
     highlights: [
       "Stream: Science with Physics, Chemistry & Mathematics (PCM)",
@@ -50,12 +67,18 @@ const education = [
     ],
   },
   {
+    tag: "SSC",
     degree: "SSC",
     institution: "DAV Public School",
     location: null,
     period: "2016 – 2018",
     status: "Completed",
-    color: "from-orange-500 to-amber-600",
+    color: "from-amber-400 to-orange-500",
+    glowColor: "rgba(245, 158, 11, 0.22)",
+    ringColor: "rgba(251, 191, 36, 0.45)",
+    pillBg: "bg-amber-500/15 text-amber-400 border-amber-500/30",
+    note: "early spark!",
+    noteColor: "text-amber-400",
     icon: "📘",
     highlights: [
       "Built foundational skills in science, mathematics, and languages",
@@ -63,167 +86,167 @@ const education = [
   },
 ];
 
-/** Education card */
-const EducationCard = ({ edu, index }) => {
-  const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.1 });
-
-  return (
-    <motion.div
-      ref={ref}
-      initial={{ opacity: 0, y: 30 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      transition={{ duration: 0.6, delay: index * 0.15 }}
-      className="dark:bg-slate-800/60 bg-white rounded-2xl p-6 sm:p-8
-                 border dark:border-slate-700/50 border-slate-200
-                 hover:border-cyan-500/30 hover:shadow-card-hover
-                 transition-all duration-300"
-    >
-      <div className="flex flex-col sm:flex-row gap-5">
-        {/* Icon */}
-        <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${edu.color}
-                         flex items-center justify-center text-2xl flex-shrink-0 shadow-lg`}>
-          {edu.icon}
-        </div>
-
-        {/* Content */}
-        <div className="flex-1">
-          <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
-            <div>
-              <h3 className="font-bold text-lg dark:text-white text-slate-900 mb-0.5">
-                {edu.degree}
-              </h3>
-              <p className={`font-semibold text-base bg-gradient-to-r ${edu.color} bg-clip-text text-transparent`}>
-                {edu.institution}
-              </p>
-            </div>
-            <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-              edu.status === "Current"
-                ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                : "bg-slate-500/20 dark:text-slate-400 text-slate-600 border dark:border-slate-600/30 border-slate-300"
-            }`}>
-              {edu.status}
-            </span>
-          </div>
-
-          {/* Meta info */}
-          <div className="flex flex-wrap gap-4 mb-4">
-            <span className="flex items-center gap-1.5 text-sm dark:text-slate-400 text-slate-500">
-              <FiCalendar className="w-3.5 h-3.5" />
-              {edu.period}
-            </span>
-            {edu.location && (
-              <span className="flex items-center gap-1.5 text-sm dark:text-slate-400 text-slate-500">
-                <FiMapPin className="w-3.5 h-3.5" />
-                {edu.location}
-              </span>
-            )}
-          </div>
-
-          {/* Highlights */}
-          <ul className="space-y-1.5">
-            {edu.highlights.map((h, i) => (
-              <li key={i} className="flex items-start gap-2 text-sm dark:text-slate-300 text-slate-700">
-                <FiBookOpen className="w-3.5 h-3.5 text-cyan-400 mt-0.5 flex-shrink-0" />
-                {h}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </motion.div>
-  );
-};
-
-/**
- * Education — Academic background section.
- */
 export default function Education() {
   return (
     <SectionWrapper id="education">
+      {/* Keep text design and scribbles intact */}
       <SectionHeading
         label="Education"
         title="Academic"
         highlight="Background"
+        variant="serif"
+        note="from BCA to MCA!"
         subtitle="My educational journey and foundation."
       />
 
-      <div className="relative max-w-3xl mx-auto mt-10">
-        {/* Timeline for desktop, simple stack for mobile */}
-        <div className="hidden sm:block absolute top-0 bottom-0 w-1 bg-gradient-to-b from-cyan-400/70 to-blue-500/40 rounded-full z-0 left-1/2 -translate-x-1/2" />
-        <div className="flex flex-col gap-8 sm:gap-16">
-          {education.map((edu, index) => {
-            const isLeft = index % 2 === 0;
-            return (
-              <motion.div
-                key={edu.degree}
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.7, delay: index * 0.18 }}
-                className={`relative z-10 w-full ${isLeft ? 'sm:justify-start' : 'sm:justify-end'} flex`}
-              >
-                {/* Timeline dot and connector for desktop only */}
-                <div className="hidden sm:flex absolute left-1/2 -translate-x-1/2 flex-col items-center z-20">
-                  <span className={`w-14 h-14 rounded-full bg-gradient-to-br ${edu.color} flex items-center justify-center text-3xl shadow-xl border-4 border-white dark:border-slate-900 z-20 animate-pulse`}>
-                    {edu.icon}
-                  </span>
-                  {index !== education.length - 1 && (
-                    <span className="flex-1 w-1 bg-gradient-to-b from-cyan-400/60 to-blue-500/30 rounded-full" style={{ minHeight: 48 }} />
-                  )}
-                </div>
-                {/* Card: full width on mobile, timeline on desktop */}
-                <div
-                  className={`w-full sm:w-1/2 max-w-xl ml-0 mr-0 ${isLeft ? 'sm:pr-16 sm:pl-0' : 'sm:pl-16 sm:pr-0'}`}
-                  style={{ marginLeft: 0, marginRight: 0 }}
+      {/* Quick Academic Summary Strip */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.4 }}
+        className="flex flex-wrap items-center justify-center gap-3 mb-10"
+      >
+        {[
+          { icon: FiAward, text: "MCA Graduate (2025)", color: "text-cyan-400" },
+          { icon: FiBookOpen, text: "BCA Computer Science", color: "text-purple-400" },
+          { icon: FiCheckCircle, text: "Full Stack & AI Focus", color: "text-emerald-400" },
+        ].map(({ icon: Icon, text, color }) => (
+          <span
+            key={text}
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium
+                       dark:bg-slate-800/70 bg-white border dark:border-slate-700/60 border-slate-200
+                       dark:text-slate-300 text-slate-700 shadow-sm"
+          >
+            <Icon className={`w-3.5 h-3.5 ${color}`} />
+            {text}
+          </span>
+        ))}
+      </motion.div>
+
+      {/* Spacious Animated Roadmap */}
+      <div className="relative max-w-4xl mx-auto">
+        {/* Vertical glowing timeline spine */}
+        <div className="hidden sm:block absolute left-7 top-6 bottom-6 w-[2px] dark:bg-slate-800 bg-slate-200 rounded-full overflow-hidden">
+          <motion.div
+            animate={{ y: ["-100%", "220%"] }}
+            transition={{ duration: 3.6, repeat: Infinity, ease: "linear" }}
+            className="w-full h-1/3 bg-gradient-to-b from-transparent via-cyan-400 to-transparent"
+          />
+        </div>
+
+        <div className="space-y-6">
+          {education.map((edu, index) => (
+            <motion.div
+              key={edu.degree}
+              initial={{ opacity: 0, y: 22 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.45, delay: index * 0.08 }}
+              className="relative flex items-start gap-5 sm:gap-6 group"
+            >
+              {/* Orbiting Milestone Medallion in its own dedicated left track */}
+              <div className="hidden sm:flex relative w-14 h-14 mt-6 flex-shrink-0 items-center justify-center z-10">
+                <motion.svg
+                  viewBox="0 0 64 64"
+                  className="absolute inset-0 w-full h-full overflow-visible"
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 26, repeat: Infinity, ease: "linear" }}
                 >
-                  <motion.div
-                    initial={{ scale: 0.95, opacity: 0 }}
-                    whileInView={{ scale: 1, opacity: 1 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.5, delay: index * 0.18 + 0.1 }}
-                    className={`bg-white dark:bg-slate-800/70 rounded-2xl p-6 sm:p-8 border dark:border-slate-700/50 border-slate-200 hover:border-cyan-500/40 hover:shadow-2xl transition-all duration-300 shadow-lg relative ${
-                      // Add colored left border on mobile
-                      'sm:border-l-0 border-l-4 ' + (edu.color.split(' ')[0] ? 'border-l-[6px]' : '') + ' ' + edu.color.split(' ')[0]
-                    }`}
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
-                      <div>
-                        <h3 className="font-bold text-lg dark:text-white text-slate-900 mb-0.5">{edu.degree}</h3>
-                        <p className={`font-semibold text-base bg-gradient-to-r ${edu.color} bg-clip-text text-transparent`}>{edu.institution}</p>
-                      </div>
-                      <span className={`px-3 py-1 rounded-full text-xs font-bold ${
-                        edu.status === "Current"
-                          ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
-                          : "bg-slate-500/20 dark:text-slate-400 text-slate-600 border dark:border-slate-600/30 border-slate-300"
-                      }`}>
-                        {edu.status}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap gap-4 mb-4">
-                      <span className="flex items-center gap-1.5 text-sm dark:text-slate-400 text-slate-500">
-                        <FiCalendar className="w-3.5 h-3.5" />
-                        {edu.period}
-                      </span>
-                      {edu.location && (
-                        <span className="flex items-center gap-1.5 text-sm dark:text-slate-400 text-slate-500">
-                          <FiMapPin className="w-3.5 h-3.5" />
-                          {edu.location}
-                        </span>
-                      )}
-                    </div>
-                    <ul className="space-y-1.5">
-                      {edu.highlights.map((h, i) => (
-                        <li key={i} className="flex items-start gap-2 text-sm dark:text-slate-300 text-slate-700">
-                          <FiBookOpen className="w-3.5 h-3.5 text-cyan-400 mt-0.5 flex-shrink-0" />
-                          {h}
-                        </li>
-                      ))}
-                    </ul>
-                  </motion.div>
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r="29"
+                    fill="none"
+                    stroke={edu.ringColor}
+                    strokeWidth="1.5"
+                    strokeDasharray="4 5"
+                  />
+                </motion.svg>
+                <div className={`w-11 h-11 rounded-full bg-gradient-to-br ${edu.color} p-[1.5px] shadow-md group-hover:scale-110 transition-transform duration-300`}>
+                  <div className="w-full h-full rounded-full dark:bg-slate-900 bg-white flex items-center justify-center text-xl">
+                    {edu.icon}
+                  </div>
                 </div>
+                <span className="absolute -top-1 -right-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  <TwinkleStar size={14} color="#22D3EE" />
+                </span>
+              </div>
+
+              {/* Spacious Card */}
+              <motion.div
+                whileHover={{ y: -3 }}
+                className="relative flex-1 min-w-0 overflow-hidden dark:bg-slate-800/65 bg-white rounded-2xl p-6 sm:p-7
+                           border dark:border-slate-700/60 border-slate-200
+                           hover:border-cyan-500/40 shadow-sm
+                           hover:shadow-[0_16px_44px_-12px_rgba(6,182,212,0.22)]
+                           transition-all duration-300"
+              >
+                {/* Top 2px gradient accent */}
+                <div className={`absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r ${edu.color}`} />
+
+                {/* Ambient corner aura */}
+                <div
+                  className="pointer-events-none absolute -right-10 -top-10 w-32 h-32 rounded-full blur-2xl opacity-20 group-hover:opacity-40 transition-opacity"
+                  style={{ backgroundColor: edu.glowColor }}
+                />
+
+                {/* Watermark tag */}
+                <span className="pointer-events-none select-none absolute bottom-3 right-5 font-mono font-black text-4xl dark:text-white/[0.03] text-slate-900/[0.04]">
+                  {edu.tag}
+                </span>
+
+                {/* Header */}
+                <div className="relative flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
+                  <div className="flex items-start gap-3">
+                    <div className={`sm:hidden w-11 h-11 rounded-xl bg-gradient-to-br ${edu.color} flex items-center justify-center text-xl flex-shrink-0`}>
+                      {edu.icon}
+                    </div>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
+                        <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border ${edu.pillBg}`}>
+                          {edu.tag}
+                        </span>
+                        <HandNote color={edu.noteColor} className="!text-base opacity-85 group-hover:opacity-100">
+                          {edu.note}
+                        </HandNote>
+                      </div>
+                      <h3 className="font-bold text-lg sm:text-xl dark:text-white text-slate-900 leading-snug">
+                        {edu.degree}
+                      </h3>
+                      <p className={`font-serif italic text-base font-semibold bg-gradient-to-r ${edu.color} bg-clip-text text-transparent mt-0.5`}>
+                        {edu.institution}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Meta pills */}
+                  <div className="flex flex-wrap sm:flex-col sm:items-end gap-1.5 flex-shrink-0">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono dark:bg-slate-900/70 bg-slate-100 dark:text-slate-300 text-slate-700 border dark:border-slate-700/50 border-slate-200">
+                      <FiCalendar className="w-3 h-3 text-cyan-400" />
+                      {edu.period}
+                    </span>
+                    {edu.location && (
+                      <span className="inline-flex items-center gap-1.5 text-xs font-mono dark:text-slate-400 text-slate-500">
+                        <FiMapPin className="w-3 h-3" />
+                        {edu.location}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                {/* Highlights */}
+                <ul className="relative space-y-2 pt-3 border-t dark:border-slate-700/50 border-slate-200/80">
+                  {edu.highlights.map((h) => (
+                    <li key={h} className="flex items-start gap-2.5 text-sm dark:text-slate-300 text-slate-700">
+                      <FiBookOpen className="w-4 h-4 text-cyan-400 mt-0.5 flex-shrink-0" />
+                      <span>{h}</span>
+                    </li>
+                  ))}
+                </ul>
               </motion.div>
-            );
-          })}
+            </motion.div>
+          ))}
         </div>
       </div>
     </SectionWrapper>

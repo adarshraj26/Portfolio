@@ -14,87 +14,23 @@ import {
     FiSearch,
     FiSun,
 } from "react-icons/fi";
-import BugCatcherGame from "./BugCatcherGame";
 
 /* ── Command definitions ── */
 const NAV_SECTIONS = [
   { id: "about",        label: "About Me",       icon: "👤", group: "Navigate" },
   { id: "skills",       label: "Skills",          icon: "⚡", group: "Navigate" },
-  { id: "playground",   label: "Code Playground", icon: "💻", group: "Navigate" },
   { id: "experience",   label: "Experience",      icon: "💼", group: "Navigate" },
   { id: "projects",     label: "Projects",        icon: "🗂️", group: "Navigate" },
-  { id: "architecture", label: "Architecture",    icon: "🏗️", group: "Navigate" },
   { id: "achievements", label: "Achievements",    icon: "🏆", group: "Navigate" },
   { id: "education",    label: "Education",       icon: "🎓", group: "Navigate" },
   { id: "contact",      label: "Contact",         icon: "✉️", group: "Navigate" },
 ];
 
 /* ── Component ── */
-function DevModeModal({ open, onClose }) {
-  return (
-    <AnimatePresence>
-      {open && (
-        <>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[9998] bg-black/70 backdrop-blur-sm"
-            onClick={onClose}
-          />
-          <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, y: 20 }}
-            transition={{ type: "spring", stiffness: 300, damping: 28 }}
-            onClick={e => e.stopPropagation()}
-            className="fixed inset-0 z-[9999] flex items-center justify-center p-4 pointer-events-none"
-          >
-            <div className="pointer-events-auto w-full max-w-xl max-h-[90vh] overflow-y-auto dark:bg-slate-900 bg-white rounded-2xl shadow-2xl border dark:border-slate-700/50 border-slate-200">
-              <div className="flex items-center justify-between px-6 py-4 border-b dark:border-slate-800 border-slate-100">
-                <div className="flex items-center gap-2">
-                  <span className="text-2xl">🛠️</span>
-                  <span className="font-bold text-lg dark:text-white text-slate-900">Developer Mode</span>
-                </div>
-                <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center dark:bg-slate-800 bg-slate-100 dark:text-slate-400 text-slate-500 hover:text-red-400 hover:dark:bg-slate-700 transition-colors">
-                  ×
-                </button>
-              </div>
-              <div className="p-6 space-y-6">
-                <div>
-                  <h3 className="font-semibold text-cyan-400 mb-2">Hidden Projects</h3>
-                  <ul className="list-disc pl-6 text-sm dark:text-slate-200 text-slate-800">
-                    <li>Experimental AI Playground</li>
-                    <li>Unreleased Portfolio Features</li>
-                    <li>Bug Catcher Game (see below!)</li>
-                  </ul>
-                </div>
-                <div>
-                  <h3 className="font-semibold text-cyan-400 mb-2">Experimental Ideas</h3>
-                  <ul className="list-disc pl-6 text-sm dark:text-slate-200 text-slate-800">
-                    <li>Live Coding Challenges</li>
-                    <li>Custom Theme Generator</li>
-                    <li>Konami Code Easter Egg</li>
-                  </ul>
-                </div>
-                <div className="mt-8">
-                  <h3 className="font-semibold text-cyan-400 mb-2">🐛 Bug Catcher Game</h3>
-                  <BugCatcherGame />
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </>
-      )}
-    </AnimatePresence>
-  );
-}
-
 export default function CommandPalette() {
   const [open, setOpen]         = useState(false);
   const [query, setQuery]       = useState("");
   const [cursor, setCursor]     = useState(0);
-  const [devModeOpen, setDevModeOpen] = useState(false);
   const inputRef                = useRef(null);
   const listRef                 = useRef(null);
   const { resolvedTheme, setTheme } = useTheme();
@@ -157,31 +93,15 @@ export default function CommandPalette() {
         action: () => { setTheme(resolvedTheme === "dark" ? "light" : "dark"); closePanel(); },
       },
     ];
-    // Easter egg: /devmode
-    if (query.trim() === "/devmode") {
-      commands.unshift({
-        id: "devmode",
-        label: "Enter Developer Mode",
-        icon: "🛠️",
-        group: "Easter Eggs",
-        action: () => { setDevModeOpen(true); closePanel(); },
-      });
-    }
     return commands;
   }
 
   const allCommands = buildCommands();
-  let filtered;
-  if (query.trim() === "/devmode") {
-    // Only show the devmode command
-    filtered = allCommands.filter((c) => c.id === "devmode");
-  } else if (query.trim()) {
-    filtered = allCommands.filter((c) =>
-      c.label.toLowerCase().includes(query.toLowerCase())
-    );
-  } else {
-    filtered = allCommands;
-  }
+  const filtered = query.trim()
+    ? allCommands.filter((c) =>
+        c.label.toLowerCase().includes(query.toLowerCase())
+      )
+    : allCommands;
 
   /* Group filtered results */
   const groups = filtered.reduce((acc, cmd) => {
@@ -261,7 +181,6 @@ export default function CommandPalette() {
         <span className="text-xs font-mono">⌘K</span>
       </button>
 
-      <DevModeModal open={devModeOpen} onClose={() => setDevModeOpen(false)} />
       <AnimatePresence>
         {open && (
           <>

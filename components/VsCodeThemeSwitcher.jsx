@@ -1,9 +1,10 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
 
-const THEMES = [
+const DARK_THEMES = [
   {
     id:     "default",
     name:   "Default",
@@ -36,7 +37,40 @@ const THEMES = [
   },
 ];
 
-function applyTheme(id) {
+const LIGHT_THEMES = [
+  {
+    id:     "default",
+    name:   "Skyline",
+    desc:   "Crisp Indigo & Sky",
+    colors: ["#f4f7ff", "#0284c7", "#4f46e5"],
+  },
+  {
+    id:     "latte",
+    name:   "Catppuccin Latte",
+    desc:   "Cream & Mauve",
+    colors: ["#eff1f5", "#8839ef", "#1e66f5"],
+  },
+  {
+    id:     "solarized-light",
+    name:   "Solarized Light",
+    desc:   "Warm Parchment",
+    colors: ["#fdf6e3", "#2aa198", "#cb4b16"],
+  },
+  {
+    id:     "rose-pine-dawn",
+    name:   "Rosé Pine Dawn",
+    desc:   "Blush & Iris",
+    colors: ["#faf4ed", "#d7827e", "#907aa9"],
+  },
+  {
+    id:     "mint-frost",
+    name:   "Mint Frost",
+    desc:   "Sage & Emerald",
+    colors: ["#f0fdf7", "#059669", "#0d9488"],
+  },
+];
+
+function applyDarkTheme(id) {
   if (id === "default") {
     document.documentElement.removeAttribute("data-vscode-theme");
   } else {
@@ -45,20 +79,46 @@ function applyTheme(id) {
   try { localStorage.setItem("vscode-theme", id); } catch {}
 }
 
+function applyLightTheme(id) {
+  if (id === "default") {
+    document.documentElement.removeAttribute("data-light-theme");
+  } else {
+    document.documentElement.setAttribute("data-light-theme", id);
+  }
+  try { localStorage.setItem("light-theme", id); } catch {}
+}
+
 export default function VsCodeThemeSwitcher() {
-  const [open,   setOpen]   = useState(false);
-  const [active, setActive] = useState("default");
+  const { resolvedTheme } = useTheme();
+  const [mounted,     setMounted]     = useState(false);
+  const [open,        setOpen]        = useState(false);
+  const [darkActive,  setDarkActive]  = useState("default");
+  const [lightActive, setLightActive] = useState("default");
 
   useEffect(() => {
-    const saved = (() => { try { return localStorage.getItem("vscode-theme"); } catch { return null; } })();
-    const id = saved || "default";
-    setActive(id);
-    applyTheme(id);
+    setMounted(true);
+    const savedDark = (() => { try { return localStorage.getItem("vscode-theme"); } catch { return null; } })();
+    const savedLight = (() => { try { return localStorage.getItem("light-theme"); } catch { return null; } })();
+    const dId = savedDark || "default";
+    const lId = savedLight || "default";
+    setDarkActive(dId);
+    setLightActive(lId);
+    applyDarkTheme(dId);
+    applyLightTheme(lId);
   }, []);
 
+  const isLight = mounted && resolvedTheme === "light";
+  const themes = isLight ? LIGHT_THEMES : DARK_THEMES;
+  const active = isLight ? lightActive : darkActive;
+
   function select(id) {
-    setActive(id);
-    applyTheme(id);
+    if (isLight) {
+      setLightActive(id);
+      applyLightTheme(id);
+    } else {
+      setDarkActive(id);
+      applyDarkTheme(id);
+    }
     setOpen(false);
   }
 
@@ -69,9 +129,10 @@ export default function VsCodeThemeSwitcher() {
         whileHover={{ scale: 1.08 }}
         whileTap={{ scale: 0.94 }}
         onClick={() => setOpen((v) => !v)}
-        title="VS Code Theme"
+        title={isLight ? "Light Mode Theme" : "VS Code Dark Theme"}
+        aria-label={isLight ? "Switch Light Mode Theme" : "Switch Dark Mode Theme"}
         className="w-10 h-10 rounded-full
-                   dark:bg-slate-800/90 bg-white/90 backdrop-blur-sm
+                   dark:bg-slate-800/90 bg-white/95 backdrop-blur-sm
                    border dark:border-slate-700/60 border-slate-200
                    shadow-lg flex items-center justify-center text-base
                    hover:border-cyan-500/50 transition-all duration-200"
@@ -87,18 +148,26 @@ export default function VsCodeThemeSwitcher() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.95 }}
             transition={{ duration: 0.18 }}
-            className="absolute bottom-12 right-0 w-56
+            className="absolute bottom-12 right-0 w-60
                        dark:bg-slate-800/95 bg-white/95 backdrop-blur-md
                        border dark:border-slate-700/60 border-slate-200
                        rounded-2xl p-3 shadow-2xl"
           >
-            <p className="text-[10px] font-semibold uppercase tracking-widest
-                          dark:text-slate-500 text-slate-400 mb-2.5 px-1">
-              VS Code Theme
-            </p>
+            <div className="flex items-center justify-between mb-2.5 px-1">
+              <p className="text-[10px] font-semibold uppercase tracking-widest
+                            dark:text-slate-400 text-slate-500">
+                {isLight ? "Light Theme" : "VS Code Theme"}
+              </p>
+              <span className={`text-[9px] font-mono font-semibold px-1.5 py-0.5 rounded-full border
+                                ${isLight
+                                  ? "bg-amber-50 border-amber-200 text-amber-700"
+                                  : "bg-slate-700/70 border-slate-600 text-cyan-300"}`}>
+                {isLight ? "Light" : "Dark"}
+              </span>
+            </div>
 
             <div className="space-y-0.5">
-              {THEMES.map((t) => (
+              {themes.map((t) => (
                 <button
                   key={t.id}
                   onClick={() => select(t.id)}
@@ -114,7 +183,7 @@ export default function VsCodeThemeSwitcher() {
                     {t.colors.map((c, i) => (
                       <div
                         key={i}
-                        className="w-3 h-3 rounded-full border border-black/10"
+                        className="w-3 h-3 rounded-full border border-black/15"
                         style={{ backgroundColor: c }}
                       />
                     ))}
@@ -128,13 +197,13 @@ export default function VsCodeThemeSwitcher() {
                                    }`}>
                       {t.name}
                     </p>
-                    <p className="text-[10px] dark:text-slate-500 text-slate-400">
+                    <p className="text-[10px] dark:text-slate-500 text-slate-500 truncate">
                       {t.desc}
                     </p>
                   </div>
 
                   {active === t.id && (
-                    <span className="text-cyan-400 text-xs flex-shrink-0">✓</span>
+                    <span className="text-cyan-600 dark:text-cyan-400 text-xs font-bold flex-shrink-0">✓</span>
                   )}
                 </button>
               ))}

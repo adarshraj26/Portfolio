@@ -22,20 +22,20 @@ export default function LoadingScreen() {
     // Lock scroll while loading
     document.body.style.overflow = "hidden";
 
-    // Drive percentage counter (0→100 over ~6 s)
+    // Drive percentage counter (0→100 over ~0.65s)
     let p = 0;
     const interval = setInterval(() => {
-      p += 1;
+      p = Math.min(100, p + 4);
       setPercent(p);
       if (p >= 100) clearInterval(interval);
-    }, 60);
+    }, 25);
 
-    // Dismiss after 7 s
+    // Dismiss after ~0.95s
     const timer = setTimeout(() => {
       setVisible(false);
       document.body.style.overflow = "";
       sessionStorage.setItem("ar_loaded", "true");
-    }, 7000);
+    }, 950);
 
     return () => {
       clearInterval(interval);
@@ -50,7 +50,7 @@ export default function LoadingScreen() {
         <motion.div
           key="loading"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.55, ease: "easeInOut" } }}
+          exit={{ opacity: 0, transition: { duration: 0.3, ease: "easeInOut" } }}
           className="fixed inset-0 z-[999999] flex flex-col items-center justify-center bg-[#0f172a]"
         >
           {/* Subtle grid bg */}
@@ -130,7 +130,7 @@ export default function LoadingScreen() {
                            shadow-[0_0_12px_rgba(6,182,212,0.6)]"
                 initial={{ width: "0%" }}
                 animate={{ width: "100%" }}
-                transition={{ delay: 0.4, duration: 6, ease: "easeInOut" }}
+                transition={{ delay: 0.05, duration: 0.65, ease: "easeOut" }}
               />
             </div>
 

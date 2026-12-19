@@ -49,8 +49,8 @@ const SectionWrapper = ({
       id={id}
       className={`py-20 sm:py-24 relative ${
         alternate
-          ? "dark:bg-slate-900/50 bg-white"
-          : "dark:bg-transparent bg-slate-50"
+          ? "dark:bg-slate-900/50 bg-white/55 border-y dark:border-transparent border-indigo-200/45"
+          : "dark:bg-transparent bg-transparent"
       } ${className}`}
     >
       {floating}

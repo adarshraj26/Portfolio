@@ -3,32 +3,49 @@
 import { useEffect, useRef } from "react";
 
 /**
- * CursorSpotlight — A fixed radial-gradient glow that follows the cursor.
- * pointer-events-none so it never blocks clicks. Hidden on touch devices.
+ * CursorSpotlight — GPU-composited radial glow that follows the cursor
+ * using translate3d (zero full-screen CSS background repaints).
  */
 export default function CursorSpotlight() {
-  const divRef = useRef(null);
+  const glowRef = useRef(null);
 
   useEffect(() => {
-    const el = divRef.current;
+    const el = glowRef.current;
     if (!el) return;
 
-    const handleMove = (e) => {
-      el.style.background = `radial-gradient(700px at ${e.clientX}px ${e.clientY}px, rgba(6,182,212,0.07), transparent 80%)`;
+    let rafId = null;
+    let targetX = -999;
+    let targetY = -999;
+
+    const update = () => {
+      el.style.transform = `translate3d(${targetX - 280}px, ${targetY - 280}px, 0)`;
+      rafId = null;
     };
 
-    window.addEventListener("mousemove", handleMove);
-    return () => window.removeEventListener("mousemove", handleMove);
+    const handleMove = (e) => {
+      targetX = e.clientX;
+      targetY = e.clientY;
+      if (!rafId) rafId = requestAnimationFrame(update);
+    };
+
+    window.addEventListener("mousemove", handleMove, { passive: true });
+    return () => {
+      window.removeEventListener("mousemove", handleMove);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
 
   return (
-    <div
-      ref={divRef}
-      className="pointer-events-none fixed inset-0 z-30 hidden md:block transition-none"
-      style={{
-        background:
-          "radial-gradient(700px at -300px -300px, rgba(6,182,212,0.07), transparent 80%)",
-      }}
-    />
+    <div className="pointer-events-none fixed inset-0 z-30 hidden md:block overflow-hidden">
+      <div
+        ref={glowRef}
+        className="w-[560px] h-[560px] rounded-full will-change-transform"
+        style={{
+          transform: "translate3d(-999px, -999px, 0)",
+          background:
+            "radial-gradient(circle, rgba(var(--theme-accent-rgb), 0.085) 0%, transparent 70%)",
+        }}
+      />
+    </div>
   );
 }
